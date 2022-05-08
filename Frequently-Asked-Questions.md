@@ -6,6 +6,10 @@
 
 **A**: Go to the box, press Ctrl+C, go to Google Translate, paste.
 ***
+**Q**: The server launcher closes instantly, I don't know what the issue is
+
+**A**: Open Run Erupe.bat in notepad, add a new line and just write 'pause'. Save and run, continue to diagnose the issue from here.
+***
 **Q**: mhf.exe is not in my client directory
 
 **A**: Windows Defender deleted it because GameGuard AntiCheat was removed from the executable. You need to exclude Windows Defender from scanning the folder where your client files are.
@@ -13,10 +17,6 @@
 **Q**: I get the error SIGN_EPASS
 
 **A**: Either your password is incorrect or you changed your password in the database to be unencrypted. You'll have to re-encrypt it with [this link](https://bcrypt-generator.com/).
-***
-**Q**: The server launcher closes instantly, I don't know what the issue is
-
-**A**: Open Run Erupe.bat in notepad, add a new line and just write 'pause'. Save and run, continue to diagnose the issue from here.
 ***
 **Q**: I get the error SIGN_UNKNOWN
 
