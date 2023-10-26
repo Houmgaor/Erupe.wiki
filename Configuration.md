@@ -17,7 +17,7 @@ This portion of the documentation goes over the `config.json` file.
 | ClientMode             | This tells the server what client version it should target                                                            | ZZ        | Check compatible versions above |
 | DevMode                | This enables DevModeOptions to be configured                                                                          | true      |                                 |
 
-### `DevModeOptions` Configuraiton
+### `DevModeOptions` Configuration
 
 | Variable             | Description                                                                                 | Default      | Options                          |
 |----------------------|---------------------------------------------------------------------------------------------|--------------|----------------------------------|
@@ -37,10 +37,10 @@ This portion of the documentation goes over the `config.json` file.
 | EarthStatusOverride  | Enables Pallone Fest, Tower and Conquest War events                                         | 0            | 2=Conquest, 11=Pallone, 21=Tower |
 | EarthIDOverride      | A random event ID                                                                           | 0            |                                  |
 | EarthMonsterOverride | Sets the ID of the monster targeted in the Conquest War                                     | 0            |                                  |
-| SaveDumps.Enables    | Enables save dumps to a folder that is set at `SaveDumps.OutputDir`                         | true         |                                  |
+| SaveDumps.Enabled    | Enables save dumps to a folder that is set at `SaveDumps.OutputDir`                         | true         |                                  |
 | SaveDumps.OutputDir  | The folder that save dumps are saved to                                                     | save-backups |                                  |
 
-### `GameplayOptions` Configuraiton
+### `GameplayOptions` Configuration
 
 | Variable             | Description                                                                 | Default | Options |
 |----------------------|-----------------------------------------------------------------------------|---------|---------|
@@ -93,7 +93,7 @@ There are several chat commands that can be turned on and off. Most of them are 
 | Raviente | !ravi rs                         | Request Sedation Support      |
 
 
-## World `Entries` config
+## World `Entries` Configuration
 
 | Config Item | Description   | Options                                                    |
 |-------------|---------------|------------------------------------------------------------|
