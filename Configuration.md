@@ -93,7 +93,7 @@ There are several chat commands that can be turned on and off. Most of them are 
 | Raviente | !ravi rs                         | Request Sedation Support      |
 
 
-## World `Entries` Configuration
+### World `Entries` Configuration
 
 | Config Item | Description   | Options                                                    |
 |-------------|---------------|------------------------------------------------------------|
