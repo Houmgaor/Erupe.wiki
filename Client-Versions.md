@@ -39,7 +39,7 @@
 | G5      | 23/07/2014 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
 | G5.1    | 20/08/2014 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
 | G5.2    | 24/09/2014 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
-| G6      | 19/11/2014 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
+| G6      | 19/11/2014 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     | Tower Event added       |
 | G6.1    | 18/02/2015 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
 | G7      | 15/04/2015 | PC,XBOX 360,PS3,WII U,PS Vita | PC,WII U, PSVITA  |                         |
 | G8      | 22/07/2015 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
@@ -55,7 +55,7 @@
 | Z1      | 19/11/2016 | PC,XBOX 360,PS3,WII U,PS Vita,PS4 | WII U, PSVITA     |                                                          |
 | Z1.1    | 01/02/2017 | PC,XBOX 360,PS3,WII U,PS Vita,PS2 | WII U, PSVITA     |                                                          |
 | Z1.2    | 19/04/2017 | PC,XBOX 360,PS3,WII U,PS Vita,PS1 | WII U, PSVITA     |                                                          |
-| Z2      | 05/07/2017 | PC,XBOX 360,PS3,WII U,PS Vita,PS0 | WII U, PSVITA     | Hunter Road added and Tower Removed                      |
+| Z2      | 05/07/2017 | PC,XBOX 360,PS3,WII U,PS Vita,PS0 | WII U, PSVITA     | Hunter Road added and Tower Event removed                |
 | Z2.1    | 01/11/2017 | PC,XBOX 360,PS3,WII U,PS Vita,PS1 | WII U, PSVITA     |                                                          |
 | Z2.2    | 07/02/2018 | PC,XBOX 360,PS3,WII U,PS Vita,PS2 | WII U, PSVITA     |                                                          |
 | Z2.3    | 18/04/2018 | PC,XBOX 360,PS3,WII U,PS Vita,PS3 | WII U, PSVITA     |                                                          |
