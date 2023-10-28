@@ -52,12 +52,12 @@
 | Version    | Date       | Platform                      | Clients Available |
 |------------|------------|-------------------------------|-------------------|
 | Z1         | 19/11/2016 | PC,XBOX,PS3,WII U,PS Vita,PS4 | PC,WII U, PSVITA  |
-| Z1.1       | 01/02/2017 | PC,XBOX,PS3,WII U,PS Vita,PS2 | PC,WII U, PSVITA  |
-| Z1.2       | 19/04/2017 | PC,XBOX,PS3,WII U,PS Vita,PS1 | PC,WII U, PSVITA  |
-| Z2         | 05/07/2017 | PC,XBOX,PS3,WII U,PS Vita,PS0 | PC,WII U, PSVITA  |
-| Z2.1       | 01/11/2017 | PC,XBOX,PS3,WII U,PS Vita,PS1 | PC,WII U, PSVITA  |
-| Z2.2       | 07/02/2018 | PC,XBOX,PS3,WII U,PS Vita,PS2 | PC,WII U, PSVITA  |
-| Z2.3       | 18/04/2018 | PC,XBOX,PS3,WII U,PS Vita,PS3 | PC,WII U, PSVITA  |
+| Z1.1       | 01/02/2017 | PC,XBOX,PS3,WII U,PS Vita,PS4 | PC,WII U, PSVITA  |
+| Z1.2       | 19/04/2017 | PC,XBOX,PS3,WII U,PS Vita,PS4 | PC,WII U, PSVITA  |
+| Z2         | 05/07/2017 | PC,XBOX,PS3,WII U,PS Vita,PS4 | PC,WII U, PSVITA  |
+| Z2.1       | 01/11/2017 | PC,XBOX,PS3,WII U,PS Vita,PS4 | PC,WII U, PSVITA  |
+| Z2.2       | 07/02/2018 | PC,XBOX,PS3,WII U,PS Vita,PS4 | PC,WII U, PSVITA  |
+| Z2.3       | 18/04/2018 | PC,XBOX,PS3,WII U,PS Vita,PS4 | PC,WII U, PSVITA  |
 | Z3(ZZ)     | 26/09/2018 | PC,PS3,PS Vita,PS4            | PC,PSVITA,PS3     |
 | Z3.1       | 30/01/2019 | PC,PS3,PS Vita,PS4            | PC,PSVITA,PS3     |
 
