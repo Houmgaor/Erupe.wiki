@@ -1,4 +1,3 @@
-
 # Monster Hunter Frontier Online
 | Version    | Date       | Platform                      | Clients Available |
 |------------|------------|-------------------------------|-------------------|
