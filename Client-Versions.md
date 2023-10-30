@@ -19,13 +19,13 @@
 | Season 10  | 26/01/2011 | PC,XBOX 360 |                   |
 
 # Monster Hunter Frontier Forward 
-| Version   | Date       | Platform    | Clients Available |
-|-----------|------------|-------------|-------------------|
-| Forward 1 | 20/04/2011 | PC,XBOX 360 |                   |
-| Forward 2 | 28/09/2011 | PC,XBOX 360 |                   |
-| Forward 3 | 01/02/2012 | PC,XBOX 360 |                   |
-| Forward 4 | 23/05/2012 | PC,XBOX 360 | PC                |
-| Forward 5 | 17/10/2012 | PC,XBOX 360 | PC                |
+| Version   | Date       | Platform    | Clients Available | Notes|
+|-----------|------------|-------------|-------------------|---|
+| Forward 1 | 20/04/2011 | PC,XBOX 360 |             |Goocoo added|
+| Forward 2 | 28/09/2011 | PC,XBOX 360 |                   ||
+| Forward 3 | 01/02/2012 | PC,XBOX 360 |                   ||
+| Forward 4 | 23/05/2012 | PC,XBOX 360 | PC                ||
+| Forward 5 | 17/10/2012 | PC,XBOX 360 | PC                ||
 
 # Monster Hunter Frontier G
 | Version | Date       | Platform                      | Clients Available | Notes                   |
