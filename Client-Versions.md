@@ -46,7 +46,7 @@
 | G8.1    | 14/10/2015 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
 | G9      | 18/11/2015 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |Guild Event (Conquest/Pallone/Tower)|
 | G9.1    | 03/02/2016 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
-| G10     | 21/04/2016 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
+| G10     | 21/04/2016 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |   Switch Axe F Weapon type added                      |
 | G10.1   | 13/07/2016 | PC,XBOX 360,PS3,WII U,PS Vita | PC,WII U, PSVITA  |                         |
 
 # Monster Hunter Frontier Z
