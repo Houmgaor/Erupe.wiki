@@ -8,8 +8,10 @@ Other Item Exchanges | 3
 Pallone Item Exchanges | 6
 Diva Item Exchanges | 7
 
-
-
+# Basic/Beginner Quests
+Title                         | Start      | End        | Scenario ID
+------------------------------|------------|------------|------------
+初心者ハンター快進撃！              | 2011/09/28 | 2099/12/31 | 17
 # Veteran Quests 
 ## Monster Hunter Frontier Forward Era Scenarios
 Title                         | Start      | End        | Scenario ID
