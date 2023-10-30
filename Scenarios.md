@@ -1,4 +1,4 @@
-#Scenario Types
+# Scenario Types
 
 Type | ID
 -- | --
