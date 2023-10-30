@@ -47,7 +47,7 @@
 | G9      | 18/11/2015 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |Guild Event (Conquest/Pallone/Tower)|
 | G9.1    | 03/02/2016 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
 | G10     | 21/04/2016 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |   Switch Axe F Weapon type added, HR1-999 compression to HR 1-7, Return Guild Added             |
-| G10.1   | 13/07/2016 | PC,XBOX 360,PS3,WII U,PS Vita | PC,WII U, PSVITA  |                         |
+| G10.1   | 13/07/2016 | PC,XBOX 360,PS3,WII U,PS Vita | PC,WII U, PSVITA  |   Diva Defense Event Added                     |
 
 # Monster Hunter Frontier Z
 | Version | Date       | Platform                          | Clients Available | Notes                                                    |
