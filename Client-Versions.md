@@ -42,7 +42,7 @@
 | G6      | 19/11/2014 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     | Tower Event added       |
 | G6.1    | 18/02/2015 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
 | G7      | 15/04/2015 | PC,XBOX 360,PS3,WII U,PS Vita | PC,WII U, PSVITA  |                         |
-| G8      | 22/07/2015 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
+| G8      | 22/07/2015 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     | Tower District 2 Added  |
 | G8.1    | 14/10/2015 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
 | G9      | 18/11/2015 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
 | G9.1    | 03/02/2016 | PC,XBOX 360,PS3,WII U,PS Vita | WII U, PSVITA     |                         |
