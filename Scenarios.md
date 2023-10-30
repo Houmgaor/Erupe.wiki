@@ -10,8 +10,8 @@ Diva Item Exchanges | 7
 
 
 
-
-# Monster Hunter Frontier Forward Era Scenarios
+# Veteran Quests 
+## Monster Hunter Frontier Forward Era Scenarios
 Title                         | Start      | End        | Scenario ID
 ------------------------------|------------|------------|------------
 Part   夢、露の如く              | 28/09/2011 | 26/10/2011 | 43
@@ -35,7 +35,7 @@ Purple   Cloud Twine          | 04/07/2012 | 18/07/2012 |
 家具屋と剛力モンスター              | 05/09/2012 | 26/09/2012 |??
 
 
-# Monster Hunter Frontier G Era Scenarios
+## Monster Hunter Frontier G Era Scenarios
 
 Title                         | Start      | End        | Scenario ID
 ------------------------------|------------|------------|------------
@@ -60,7 +60,7 @@ Title                         | Start      | End        | Scenario ID
 ミズキと異国の設計図               | 03/07/2019 | 04/09/2019 | 47
 ミズキの討伐マラソン！                 | 31/08/2016 | 07/09/2016 | 48
 
-# Monster Hunter Frontier Z Era Scenarios
+## Monster Hunter Frontier Z Era Scenarios
 
 Title                         | Start      | End        | Scenario ID
 ------------------------------|------------|------------|------------
