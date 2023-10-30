@@ -1,3 +1,16 @@
+#Scenario Types
+
+Type | ID
+-- | --
+Basic / Beginner Quests | 0
+Veteran Quests | 1
+Other Item Exchanges | 3
+Pallone Item Exchanges | 6
+Diva Item Exchanges | 7
+
+
+
+
 # Monster Hunter Frontier Forward Era Scenarios
 Title                         | Start      | End        | Scenario ID
 ------------------------------|------------|------------|------------
