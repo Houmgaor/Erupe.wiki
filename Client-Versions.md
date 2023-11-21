@@ -35,7 +35,7 @@
 | G3      | G3            | 16/10/2013 | PC, X360, PS3, WIIU      | WIIU              |                                                                                  |
 | G3.1    | G3.1          | 18/12/2013 | PC, X360, PS3, WIIU      | WIIU              |                                                                                  |
 | G3.2    | G3.2          | 05/02/2014 | PC, X360, PS3, WIIU      | WIIU              |                                                                                  |
-| G4 (GG) | GG            | 23/04/2014 | PC, X360, PS3, WIIU      | WIIU              | Tonfa added, Pallone event added                                                 |
+| G4 (GG) | GG            | 23/04/2014 | PC, X360, PS3, WIIU      | PC, WIIU          | Tonfa added, Pallone event added                                                 |
 | G5      | G5            | 23/07/2014 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         |                                                                                  |
 | G5.1    | G5.1          | 20/08/2014 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         |                                                                                  |
 | G5.2    | G5.2          | 24/09/2014 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         |                                                                                  |
