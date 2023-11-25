@@ -1,4 +1,4 @@
-To use the below table you will need to read the mhfsch.bin and produce the file in index order.
+To use the below table you will need to read the mhfsch.bin and produce the file in index order. The tables may only align using End of Life bin. 
 ```c
 //------------------------------------------------
 //--- 010 Editor v12.0.1 Binary Template
