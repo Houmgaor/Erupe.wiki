@@ -33,7 +33,7 @@ Printf("|%d| %d| %d| %d| %d|\n",i,year,month,day,hour);
 ```
 
 # GHC
-Derived from is_GHC_check()
+Derived from is_GHC_check
 |Name                 |Monster ID |mhfsch index |
 | ------------------- | --------- | ----------- |
 |Berukyurosu          |85         |19           |
@@ -48,7 +48,7 @@ Derived from is_GHC_check()
 |White Monoblos       |44         |27           |
 
 # HC Monsters
-Derived from is_em_special_check()
+Derived from is_em_special
 |Name                 |Monster ID |mhfsch index |
 | ------------------- | --------- | ----------- |
 |Cephadrome           |8          |16           |
