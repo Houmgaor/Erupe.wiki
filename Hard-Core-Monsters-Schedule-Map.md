@@ -1,4 +1,37 @@
-#GHC
+To use this table you will need to read the mhfsch.bin and produce the file in index order.
+```c
+//------------------------------------------------
+//--- 010 Editor v12.0.1 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+local int i;
+Printf("|index| Year|Month|Day|Hour| \n");
+Printf("|--| --|--|--|--| \n");
+
+
+
+for(i = 0; i <37; i++){
+
+struct{
+uint32 year;
+uint32 month;
+uint32 day;
+uint32 hour;
+Printf("|%d| %d| %d| %d| %d|\n",i,year,month,day,hour);
+        FSkip(16); 
+} schedule;
+};
+```
+
+# GHC
 |Name                 |Monster ID |mhfsch index |
 | ------------------- | --------- | ----------- |
 |Berukyurosu          |85         |19           |
@@ -11,7 +44,8 @@
 |Plesioth             |21         |17           |
 |Gold Rathian         |42         |21           |
 |White Monoblos       |44         |27           |
-#HC Monsters
+
+# HC Monsters
 |Name                 |Monster ID |mhfsch index |
 | ------------------- | --------- | ----------- |
 |Cephadrome           |8          |16           |
