@@ -114,10 +114,11 @@ There are several chat commands that can be turned on and off. Most are for admi
 
 ### World `Entries` Configuration
 
-| Config Item | Description                | Options                                                    |
-|-------------|----------------------------|------------------------------------------------------------|
-| Type        | Server type                | 1=Normal, 2=Cities, 3=Newbie, 4=Tavern, 5=Return, 6=MezFes |
-| Recommended | Changes quest availability | See below table                                            |
+| Config Item        | Description                  | Options                                                    |
+|--------------------|------------------------------|------------------------------------------------------------|
+| Type               | Server type                  | 1=Normal, 2=Cities, 3=Newbie, 4=Tavern, 5=Return, 6=MezFes |
+| Recommended        | Changes quest availability   | See below table                                            |
+| AllowedClientFlags | Sets clients allowed to join | See below table                                            |
 
 ### `Recommended` 
 * 0 = All quests
@@ -126,3 +127,13 @@ There are several chat commands that can be turned on and off. Most are for admi
 * 4 = All Quests in HR (Enables G Experience Tab) 
 * 5 = Only G Rank Quests 
 * 6 = Minigame World
+
+### `AllowedClientFlags`
+* 0 = All clients
+* 2 = Wii U
+* 64 = Blank
+* 512 = PC
+* 4096 = PC,PS3/PS4
+* 4098 = PS3/PS4
+* 8258 = PS Vita
+* 12288 = PC/PS3(R)
