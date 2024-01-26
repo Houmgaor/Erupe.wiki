@@ -137,3 +137,29 @@ There are several chat commands that can be turned on and off. Most are for admi
 * 4098 = PS3/PS4
 * 8258 = PS Vita
 * 12288 = PC/PS3(R)
+
+### Courses (Subscription Types)
+* 1= "Trial", "TL"
+* 2= "HunterLife", "HL"
+* 3= "Extra", "ExtraA", "EX"
+* 4= "ExtraB"
+* 5= "Mobile"
+* 6= "Premium"
+* 7= "Pallone", "ExtraC"
+* 8= "Assist", "Legend", "Rasta"
+* 9= "N"
+* 10="Hiden", "Secret"
+* 11="HunterSupport", "HunterAid", "Support", "Aid", "Royal"
+* 12="NBoost", "NetCafeBoost", "Boost",
+* 13-19=  "show up as (unknown)"
+* 20="DEBUG"
+* 21="COG_LINK_EXPIRED"
+* 22="360_GOLD"
+* 23="PS3_TROP"
+* 24="COG"
+* 25="CAFE_SP"
+* 26="NetCafe", "Cafe", "OfficialCafe", "Official"
+* 27="HLRenewing", "HLR", "HLRenewal", "HLRenew", "CardHL"
+* 28="EXRenewing", "EXR", "EXRenewal", "EXRenew", "CardEX"
+* 29="Free"
+* 30 = "Real NetCafe course"
