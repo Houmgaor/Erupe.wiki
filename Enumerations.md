@@ -1,7 +1,5 @@
-# Distributions
-Distributions are available from the guide girl at the entrance of Mezaporta.
-
 ## Distribution Types
+Distributions are available from the guide girl at the entrance of Mezaporta.
 These control which menu in the guide girl your distribution will show up. 
 | ID  | Name              |
 | --- | ----------------- |
@@ -15,6 +13,7 @@ These control which menu in the guide girl your distribution will show up.
 | 9   | Subscription Item |
 
 # Item Types 
+These are used to define what sort of item you would like to receive from a distribution or event tent distribution. 
 | ID  | type                |
 | --- | ------------------- |
 | 0   | Legs                |
