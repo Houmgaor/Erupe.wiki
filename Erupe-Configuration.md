@@ -139,27 +139,4 @@ There are several chat commands that can be turned on and off. Most are for admi
 * 12288 = PC/PS3(R)
 
 ### Courses (Subscription Types)
-* 1= Trial, TL
-* 2= HunterLife, HL
-* 3= Extra, ExtraA, EX
-* 4= ExtraB
-* 5= Mobile
-* 6= Premium
-* 7= Pallone, ExtraC
-* 8= Assist, Legend, Rasta
-* 9= N
-* 10=Hiden, Secret
-* 11=Hunter Support, Hunter Aid, Support, Aid, Royal
-* 12=NBoost, Net Cafe Boost, Boost,
-* 13-19=  show up as (unknown)
-* 20=DEBUG
-* 21=COG_LINK_EXPIRED
-* 22=360_GOLD
-* 23=PS3_TROP
-* 24=COG
-* 25=CAFE_SP
-* 26=NetCafe, Cafe, Official Cafe, Official
-* 27=HLRenewing, HLR, HLRenewal, HLRenew, CardHL
-* 28=EXRenewing, EXR, EXRenewal, EXRenew, CardEX
-* 29=Free
-* 30 = Real NetCafe course
+[Check them out here](https://github.com/ZeruLight/Erupe/wiki/Enumerations#course-types)
