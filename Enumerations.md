@@ -1,4 +1,4 @@
-## Distribution Types
+# Distribution Types
 Distributions are available from the guide girl at the entrance of Mezaporta.
 These control which menu in the guide girl your distribution will show up. 
 | ID  | Name              |
