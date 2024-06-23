@@ -45,14 +45,14 @@
 | G8      | G8            | 22/07/2015 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         | Tower Block 2 added                                                              |
 | G8.1    | G8.1          | 14/10/2015 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         |                                                                                  |
 | G9      | G9            | 18/11/2015 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         | Conquest War event added                                                         |
-| G9.1    | G9.1          | 03/02/2016 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         |                                                                                  |
+| G9.1    | G9.1          | 03/02/2016 | PC, X360, PS3, WIIU, PSV | PC, WIIU, PSV     |                                                                                  |
 | G10     | G10           | 21/04/2016 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         | Switch Axe F added, HR1-999 compressed to HR 1-7, SR removed, Return Guild added |
 | G10.1   | G10.1         | 13/07/2016 | PC, X360, PS3, WIIU, PSV | PC, WIIU, PSV     | Diva Defense (Prayer Week) event added                                           |
 
 # Monster Hunter Frontier Z
 | Version | ClientMode ID | Date       | Platform                      | Clients Available | Notes                                         |
 |---------|---------------|------------|-------------------------------|-------------------|-----------------------------------------------|
-| Z1      | Z1            | 19/11/2016 | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         | Diva Defense (Interception/Reward) Week added |
+| Z1      | Z1            | 19/11/2016 | PC, X360, PS3, WIIU, PSV, PS4 | PC, WIIU, PSV     | Diva Defense (Interception/Reward) Week added |
 | Z1.1    | Z1            | 01/02/2017 | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         |                                               |
 | Z1.2    | Z1            | 19/04/2017 | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         |                                               |
 | Z2      | Z2            | 05/07/2017 | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         | Hunter Road added, Tower removed              |
