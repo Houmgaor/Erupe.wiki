@@ -86,6 +86,7 @@ These define the item type you would receive from a Distribution or Event Tent D
 | Name                 | Type  |
 |----------------------|-------|
 | Frontier Quests      |  5    |
+| Hunting Tournament   |  7    |
 | Festa Winners        |  8    |
 | Campaign             |  9    |
 | Elder Dragon Quests  | 10    |
@@ -95,12 +96,20 @@ These define the item type you would receive from a Distribution or Event Tent D
 | Goushu (Premium)     | 15    |
 | Ravi (Normal)        | 16    |
 | HR Event             | 18    |
+| Hunting Moves        | 21    |
 | Ravi (Violent)       | 22    |
 | Series               | 24    |
+| Hunting Training     | 25    |
 | Daily                | 26    |
+| Frontier Quest       | 27    |
 | G Event              | 28    |
 | G Daily              | 30    |
 | G Urgent             | 31    |
+| G Frontier Quest     | 32    |
+| Extreme Conquest     | 33    |
+| Supremacy Quest      | 34    |
+| Burst Origin Quest   | 35    |
+| Heavenly Conquest    | 36    |
 | HR Exotic            | 38    |
 | G Exotic             | 39    |
 | Ravi (Berserk)       | 40    |
