@@ -38,8 +38,8 @@
 | G4 (GG) | GG            | 23/04/2014 | PC, X360, PS3, WIIU, PSV | PC, WIIU, PSV     | Tonfa added, Pallone event added                                                 |
 | G5      | G5            | 23/07/2014 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         |                                                                                  |
 | G5.1    | G5.1          | 20/08/2014 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         |                                                                                  |
-| G5.2    | G5.2          | 24/09/2014 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         |                                                                                  |
-| G6      | G6            | 19/11/2014 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         | Tower event added                                                                |
+| G5.2    | G5.2          | 24/09/2014 | PC, X360, PS3, WIIU, PSV | PC, WIIU, PSV         |                                                                                  |
+| G6      | G6            | 19/11/2014 | PC, X360, PS3, WIIU, PSV | PC, WIIU, PSV         | Tower event added                                                                |
 | G6.1    | G6.1          | 18/02/2015 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         |                                                                                  |
 | G7      | G7            | 15/04/2015 | PC, X360, PS3, WIIU, PSV | PC, WIIU, PSV     |                                                                                  |
 | G8      | G8            | 22/07/2015 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         | Tower Block 2 added                                                              |
