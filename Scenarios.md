@@ -5,6 +5,8 @@ Type | ID
 Basic / Beginner Quests | 0
 Veteran Quests | 1
 Other Item Exchanges | 3
+Diva Main Story | 4
+Diva Side Story | 5
 Pallone Item Exchanges | 6
 Diva Item Exchanges | 7
 
