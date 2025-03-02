@@ -1,4 +1,4 @@
-# Database Schemas
+# Database Configuration Schemas
 The following can be edited via the database for gameplay customization.
 - Distributions
 - Certain Shop Types (5/6/7/8/10)
