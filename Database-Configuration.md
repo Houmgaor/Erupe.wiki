@@ -1,12 +1,12 @@
 # Database Schemas
 The following can be edited via the database for gameplay customization.
 - Distributions
-- Shops 
+- Certain Shop Types (5/6/7/8/10)
 - Event Quests
 - Frontier Point Items
-- Festival Requirements
+- Festival
 - Gacha
-- Net-Cafe Items
-- Scenarios
+- Net-Cafe
+- [Scenarios](https://github.com/ZeruLight/Erupe/wiki/Scenarios)
 
 There are examples of these in `/schemas/bundled-schema/`.
