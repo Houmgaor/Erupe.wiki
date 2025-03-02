@@ -1,3 +1,4 @@
+# Erupe Config File
 ### General Configuration
 
 | Variable               | Description                                                                                                         | Default      | Options                                                                               |
