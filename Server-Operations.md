@@ -1,0 +1,172 @@
+# Server Operations
+
+## Quest & Scenario Files
+
+The `bin/` directory (configured via `BinPath` in config.json) holds game data files the server sends to clients.
+
+```
+bin/
+├── quests/              # Quest binary files
+├── scenarios/           # Cutscene/scenario files
+├── events/              # Organized quest archives (not read by server)
+├── rengoku_data.bin     # Rengoku survival mode config
+└── save_override.bin    # Optional: forces savedata values on character creation
+```
+
+### Quest File Naming
+
+Files in `quests/` follow this pattern:
+
+```
+[questID][time][season].bin
+```
+
+- **questID**: 5-digit hex ID (e.g., `23045`)
+- **time**: `d` = day, `n` = night
+- **season**: `0` = warm, `1` = cold, `2` = breeding
+
+Example: `23045d1.bin` is quest 23045, daytime, cold season.
+
+If `SeasonOverride` is enabled in the config, the server converts quest filenames to match the current in-game season automatically.
+
+### Scenario File Naming
+
+Files in `scenarios/` follow this pattern:
+
+```
+[CategoryID]_0_0_0_S[MainID]_T[Flags]_C[ChapterID].bin
+```
+
+Missing scenario files will crash the client — make sure all referenced scenarios have corresponding files.
+
+### Quest Caching
+
+Decrypted quest data is cached in memory. The cache expires after `QuestCacheExpiry` seconds (default: 300). Encrypted quest files are auto-decrypted on load.
+
+### Quest Backporting
+
+If `ClientMode` is set to Z1 or earlier, quest data is automatically backported for compatibility with older clients.
+
+## Save Data
+
+### Character Saves
+
+Character data is stored in the `characters` table across ~17 bytea columns: `savedata`, `decomyset`, `hunternavi`, `otomoairou`, `partner`, `platebox`, `platedata`, `platemyset`, `rengokudata`, `savemercenary`, `minidata`, `gacha_items`, `house_info`, `login_boost`, `skin_hist`, `scenariodata`, `savefavoritequest`.
+
+Save data offsets vary by game version (the server reads different offsets depending on `ClientMode`).
+
+### Save Backups
+
+Configured in `config.json`:
+
+```json
+"SaveDumps": {
+  "Enabled": true,
+  "RawEnabled": false,
+  "OutputDir": "save-backups"
+}
+```
+
+When enabled, every save operation writes a backup to `save-backups/<characterID>/`. Set `RawEnabled` to also dump the uncompressed save data.
+
+### Save Corruption
+
+If `DeleteOnSaveCorruption` is enabled, characters with corrupt save data are flagged as deleted. When disabled (default), the character remains in the database but may be unplayable.
+
+## API Server
+
+The optional REST API (default port 8080) provides launcher integration and account management.
+
+### Launcher Endpoints
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/launcher` | Launcher splash page (banners, messages, links) |
+| POST | `/login` | Authenticate (username/password → token + character list) |
+| POST | `/register` | Create account |
+| POST | `/character/create` | Create character (requires token) |
+| POST | `/character/delete` | Delete character (requires token + charId) |
+| POST | `/character/export` | Export character save data |
+
+### Screenshot Endpoints
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| POST | `/api/ss/bbs/upload.php` | Upload screenshot (JPEG, requires token) |
+| GET | `/api/ss/bbs/{id}` | Retrieve screenshot |
+
+Screenshot config:
+```json
+"Screenshots": {
+  "Enabled": true,
+  "OutputDir": "screenshots",
+  "UploadQuality": 100
+}
+```
+
+## Discord Integration
+
+### Setup
+
+1. Create a bot on the [Discord Developer Portal](https://discord.com/developers/applications) with the `applications.commands` scope
+2. Configure in `config.json`:
+
+```json
+"Discord": {
+  "Enabled": true,
+  "BotToken": "YOUR_BOT_TOKEN",
+  "RelayChannel": {
+    "Enabled": true,
+    "MaxMessageLength": 183,
+    "RelayChannelID": "CHANNEL_ID"
+  }
+}
+```
+
+### Slash Commands
+
+Registered automatically when the bot starts:
+
+| Command | Description |
+|---------|-------------|
+| `/link <token>` | Link Discord account to Erupe account (token from `!discord` in-game) |
+| `/password <password>` | Change password (requires linked account) |
+
+### Chat Relay
+
+When `RelayChannel` is enabled:
+- **Game → Discord**: World chat and stage chat are relayed to the configured Discord channel
+- **Discord → Game**: Messages from the Discord channel appear in-game with a `[D]` prefix
+
+Messages are normalized: Discord mentions become `@username`, emoji become `:emoji_name:`, and non-ASCII characters are stripped. Long messages are split into 61-character chunks to fit the in-game chat.
+
+## Docker
+
+### Services
+
+| Service | Port | Purpose |
+|---------|------|---------|
+| `db` | 5432 | PostgreSQL (auto-inits schema on first run via `setup.sh`) |
+| `pgadmin` | 5050 | Database admin UI (`user@pgadmin.com` / `password`) |
+| `server` | 53312, 8080, 53310, 54001-54008 | Erupe |
+| `web` | 80 | Apache for patch file hosting |
+
+### Workflow
+
+```bash
+cd docker/
+docker compose up db pgadmin       # 1. Start DB (auto-applies schemas on first run)
+# Configure config.json (use "db" as database host)
+# Place quest/scenario files in bin/
+docker compose up server           # 2. Start Erupe
+```
+
+### Data Persistence
+
+- Database: `docker/db-data/`
+- Save data: `docker/savedata/`
+- Full wipe: `docker compose down` then delete these directories
+
+### Troubleshooting
+
+If PostgreSQL doesn't initialize properly, check that `docker/init/setup.sh` has LF line endings (not CRLF).
