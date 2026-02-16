@@ -73,6 +73,9 @@ docker compose up server        # Start Erupe
 - **[Erupe Configuration](Erupe-Configuration)** — full config.json reference (general, debug, gameplay, worlds, courses)
 - **[Commands](Commands)** — in-game chat commands (general, admin, Raviente)
 
+### Development
+- **[Contributing](Contributing)** — adding packet handlers, debugging, testing, CI
+
 ### Reference
 - **[Enumerations](Enumerations)** — distribution types, item types, course types, quest types and flags
 - **[Client Versions](Client-Versions)** — all MHF versions from Season 1.0 to Z3.1 with dates, platforms, and ClientMode IDs
