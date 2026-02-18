@@ -76,7 +76,7 @@ These control the Raviente large-scale raid. Some subcommands require the ZZ cli
 
 | Command | Risk | Mitigation |
 |---------|------|------------|
-| `course` | Players toggle courses without payment | Limit which courses are available via `DefaultCourses` in [config](Erupe-Configuration#courses-subscription-types) |
+| `course` | Players toggle courses without payment | Limit which courses are available via `Courses` in [config](Erupe-Configuration#courses-subscription-types) (set `Enabled: false` to lock) |
 
 ### Safe
 
