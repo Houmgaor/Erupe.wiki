@@ -8,7 +8,7 @@
 | Language               | Sets the language of server-side strings. Only English `en` and Japanese `jp` are available, contributions welcome  | en           | en/jp                                                                                 |
 | DisableSoftCrash       | Disables some crash outputs and in-game shutdown timer                                                              | false        |                                                                                       |
 | HideLoginNotice        | Hides the notices that appear on login from `LoginNotices`                                                          | true         |                                                                                       |
-| LoginNotices           | Array of login notices for users, you can have multiple notices                                                     |              |                                                                                       |
+| LoginNotices           | Array of MHFML-formatted login notices (see below)                                                                  |              |                                                                                       |
 | PatchServerManifest    | See [ZeruLight/Servers](https://github.com/ZeruLight/Servers#mhf-patch-server-api)                                  |              |                                                                                       |
 | PatchServerFile        | See [ZeruLight/Servers](https://github.com/ZeruLight/Servers#mhf-patch-server-api)                                  |              |                                                                                       |
 | ScreenshotAPIURL       | See [ZeruLight/Servers](https://github.com/ZeruLight/Servers#mhf-screenshot-bbs-api)                                |              |                                                                                       |
@@ -24,6 +24,28 @@
 | SaveDumps.Enabled      | Enables save dumps to a folder that is set at `SaveDumps.OutputDir`                                                 | true         |                                                                                       |
 | SaveDumps.RawEnabled   | Enables saving an uncompressed copy of the savedata                                                                 | false        |                                                                                       |
 | SaveDumps.OutputDir    | The folder that save dumps are saved to                                                                             | save-backups |                                                                                       |
+
+#### MHFML Tags (Login Notice Formatting)
+
+Login notices use MHFML (Monster Hunter Frontier Markup Language) tags:
+
+| Tag | Effect |
+|-----|--------|
+| `<BODY>` | Start new text block |
+| `<BR>` | Line break |
+| `<CENTER>`, `<LEFT>`, `<RIGHT>` | Text alignment |
+| `<SIZE_2>` | Normal text size |
+| `<SIZE_3>` | Large text size |
+| `<C_4>` | Red text |
+| `<C_5>` | Yellow text |
+| `<C_7>` | White text |
+
+**Example notice:**
+```json
+"LoginNotices": [
+  "<BODY><CENTER><SIZE_3><C_4>Welcome to Our Server!<BR><BODY><LEFT><SIZE_2><C_5>Join our Discord: discord.gg/example"
+]
+```
 
 ### `DebugOptions` Configuration
 
@@ -101,6 +123,78 @@
 | DisableRoad                    | Disables the Hunting Road                                                                | false   |                 |
 | SeasonOverride                 | Enables quests to use the current Season and time                                        | false   |                 |
 
+### `Logging` Configuration
+
+> **Branch availability:** File logging is available on the `v9.2.x-stable` branch. The `main` branch logs to stdout only.
+
+When enabled, Erupe uses [lumberjack](https://github.com/natefinch/lumberjack) for automatic log rotation and compression.
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `LogToFile` | boolean | `true` | Enable file logging (logs to both console and file) |
+| `LogFilePath` | string | `"logs/erupe.log"` | Path to log file (directory created automatically) |
+| `LogMaxSize` | number | `100` | Maximum log file size in MB before rotation |
+| `LogMaxBackups` | number | `3` | Number of old log files to keep |
+| `LogMaxAge` | number | `28` | Maximum days to retain old logs |
+| `LogCompress` | boolean | `true` | Compress rotated log files with gzip |
+
+#### Log Rotation
+
+When the current log reaches `LogMaxSize` MB:
+
+1. Current log is renamed to `erupe.log.YYYY-MM-DD-HH-MM-SS`
+2. If `LogCompress` is `true`, old log is compressed to `.gz`
+3. New `erupe.log` is created
+4. Logs beyond `LogMaxBackups` count or `LogMaxAge` days are deleted
+
+#### Log Format
+
+The format depends on `DevMode`:
+
+- **`DevMode: true`** — human-readable console format: `2025-11-18T10:30:45.123Z INFO channelserver Player connected {"charID": 12345}`
+- **`DevMode: false`** — JSON format: `{"level":"info","ts":"...","logger":"channelserver","msg":"Player connected","charID":12345}`
+
+#### Disk Space Estimate
+
+```
+Total ≈ (LogMaxSize × LogMaxBackups) / CompressionRatio
+```
+
+Text logs compress ~10:1, JSON logs ~8:1. Default settings (100 MB × 3 backups, compressed) use roughly **30 MB** of disk.
+
+#### Examples
+
+**Standard production:**
+```json
+"Logging": {
+  "LogToFile": true,
+  "LogFilePath": "logs/erupe.log",
+  "LogMaxSize": 100,
+  "LogMaxBackups": 7,
+  "LogMaxAge": 30,
+  "LogCompress": true
+}
+```
+
+**Development (no file logging):**
+```json
+"Logging": {
+  "LogToFile": false
+}
+```
+
+**High-volume server:**
+```json
+"Logging": {
+  "LogToFile": true,
+  "LogFilePath": "/var/log/erupe/erupe.log",
+  "LogMaxSize": 500,
+  "LogMaxBackups": 14,
+  "LogMaxAge": 60,
+  "LogCompress": true
+}
+```
+
 ### Discord
 There is limited Discord capability in Erupe. The feature allows you to relay messages from your server into a channel.
 This may be either be removed or revamped in a future version.
@@ -155,7 +249,55 @@ There are several chat commands that can be turned on and off. Most are for admi
 * 12288 = PC/PS3(R)
 
 ### Courses (Subscription Types)
-See [Enumerations](https://github.com/ZeruLight/Erupe/wiki/Enumerations#course-types)
+
+See [Enumerations](https://github.com/ZeruLight/Erupe/wiki/Enumerations#course-types) for the full course type list.
+
+Courses are stored as a bitfield in `users.rights`. Players toggle available courses with the [`!course` command](Player-Commands#course).
+
+#### Bitfield Encoding
+
+| Course | Bit | Value |
+|--------|-----|-------|
+| HunterLife | 0 | 1 |
+| Extra | 1 | 2 |
+| Premium | 2 | 4 |
+| Assist | 3 | 8 |
+| N | 4 | 16 |
+| Hiden | 5 | 32 |
+| HunterSupport | 6 | 64 |
+| NBoost | 7 | 128 |
+| NetCafe | 8 | 256 |
+| HLRenewing | 9 | 512 |
+| EXRenewing | 10 | 1024 |
+
+Add values together for combinations. Example: HunterLife + Extra + NetCafe = 1 + 2 + 256 = **259**.
+
+#### Manual Database Override
+
+```sql
+-- Enable all courses for a user
+UPDATE users SET rights = 2047 WHERE username = 'player';
+
+-- Enable only HunterLife + Extra + NetCafe
+UPDATE users SET rights = 259 WHERE username = 'player';
+```
+
+#### Example Configs
+
+**Open server (all courses available):**
+```json
+"DefaultCourses": [1, 2, 3, 4, 5, 6, 7, 8, 9, 23, 24]
+```
+
+**Restricted server (core only):**
+```json
+"DefaultCourses": [1, 2, 23, 24]
+```
+
+**Free-to-play (NetCafe only):**
+```json
+"DefaultCourses": [9, 23, 24]
+```
 
 # Database Configuration Schemas
 The following can be edited via the database for gameplay customization.
@@ -169,3 +311,20 @@ The following can be edited via the database for gameplay customization.
 - [Scenarios](https://github.com/ZeruLight/Erupe/wiki/Scenarios)
 
 There are examples of these in `/schemas/bundled-schema/`.
+
+# Production Security Checklist
+
+Before running a public-facing server, verify:
+
+- [ ] `DebugOptions.CleanDB: false` — prevents wiping the database on startup
+- [ ] `DebugOptions.DisableTokenCheck: false` — enables session token validation
+- [ ] `DebugOptions.MaxLauncherHR: false` — prevents bypassing HR requirements
+- [ ] `AutoCreateAccount: false` — require manual account creation (or use the API)
+- [ ] Strong `Database.Password` set (not blank, not default)
+- [ ] `Rights` command disabled in `Commands` array (or restricted to operators)
+- [ ] `KeyQuest` command disabled (unless intentional)
+- [ ] `Ban` command disabled for non-operators
+- [ ] Firewall configured for only necessary ports (see [Server Operations](Server-Operations#firewall-configuration))
+- [ ] Database not exposed publicly (bind PostgreSQL to `localhost` or internal network)
+- [ ] `Logging` enabled for monitoring and incident response
+- [ ] `SaveDumps.Enabled: true` for character backup recovery

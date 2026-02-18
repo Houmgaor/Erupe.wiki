@@ -170,3 +170,46 @@ docker compose up server           # 2. Start Erupe
 ### Troubleshooting
 
 If PostgreSQL doesn't initialize properly, check that `docker/init/setup.sh` has LF line endings (not CRLF).
+
+## Firewall Configuration
+
+Open the sign, entrance, and channel server ports for incoming TCP connections. Adjust the channel port range to match your `Entrance.Entries` configuration.
+
+### Linux (ufw)
+
+```bash
+sudo ufw allow 53312/tcp    # Sign server
+sudo ufw allow 53310/tcp    # Entrance server
+sudo ufw allow 54001:54010/tcp  # Channel servers
+```
+
+### Linux (iptables)
+
+```bash
+sudo iptables -A INPUT -p tcp --dport 53312 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 53310 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 54001:54010 -j ACCEPT
+```
+
+### Windows PowerShell
+
+```powershell
+New-NetFirewallRule -DisplayName "Erupe Sign" -Direction Inbound -Protocol TCP -LocalPort 53312 -Action Allow
+New-NetFirewallRule -DisplayName "Erupe Entrance" -Direction Inbound -Protocol TCP -LocalPort 53310 -Action Allow
+New-NetFirewallRule -DisplayName "Erupe Channels" -Direction Inbound -Protocol TCP -LocalPort 54001-54010 -Action Allow
+```
+
+## Monitoring
+
+Quick one-liners to check server health:
+
+```bash
+# Check if all servers are listening
+ss -tlnp | grep -E '(53312|53310|54001)'
+
+# Count established connections per channel port
+netstat -an | grep ESTABLISHED | grep -c 54001
+
+# Watch connections in real time (refreshes every second)
+watch -n 1 'ss -tn state established | grep -E "54[0-9]{3}" | wc -l'
+```

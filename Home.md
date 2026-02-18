@@ -72,6 +72,7 @@ docker compose up server        # Start Erupe
 - **[Server Operations](Server-Operations)** — quest/scenario files, save system, REST API, Discord bot, Docker
 - **[Erupe Configuration](Erupe-Configuration)** — full config.json reference (general, debug, gameplay, worlds, courses)
 - **[Commands](Commands)** — in-game chat commands (general, admin, Raviente)
+- **[Player Commands](Player-Commands)** — player-friendly command reference with usage examples
 
 ### Development
 - **[Contributing](Contributing)** — adding packet handlers, debugging, testing, CI

@@ -139,3 +139,69 @@ SELECT ravireset(0);
 SELECT u.username, s.token FROM sign_sessions s
 JOIN users u ON u.id = s.user_id;
 ```
+
+## Backup & Restore
+
+### Backup
+
+```bash
+# Full backup (custom format, recommended)
+pg_dump -U postgres -Fc erupe > erupe_backup.dump
+
+# Plain SQL backup
+pg_dump -U postgres erupe > erupe_backup.sql
+
+# Compressed plain SQL
+pg_dump -U postgres erupe | gzip > erupe_backup.sql.gz
+```
+
+### Restore
+
+```bash
+# From custom format
+dropdb -U postgres erupe
+createdb -U postgres erupe
+pg_restore -U postgres -d erupe erupe_backup.dump
+
+# From plain SQL
+dropdb -U postgres erupe
+createdb -U postgres erupe
+psql -U postgres -d erupe -f erupe_backup.sql
+
+# From compressed SQL
+gunzip -c erupe_backup.sql.gz | psql -U postgres -d erupe
+```
+
+### Maintenance
+
+```bash
+# Reclaim space and update query planner statistics
+psql -U postgres -d erupe -c "VACUUM ANALYZE;"
+
+# Check database size
+psql -U postgres -d erupe -c "SELECT pg_size_pretty(pg_database_size('erupe'));"
+```
+
+## Troubleshooting
+
+| Error | Cause | Fix |
+|-------|-------|-----|
+| `Connection refused` | PostgreSQL not running or wrong port | Verify service is running: `systemctl status postgresql`. Check `Port` in config. |
+| `password authentication failed` | Wrong password or user | Verify `Database.Password` in `config.json`. Check user exists: `psql -U postgres -c "\du"` |
+| `database "erupe" does not exist` | Database not created | Run `createdb -U postgres erupe` |
+| `permission denied for table` | User lacks privileges | `GRANT ALL ON ALL TABLES IN SCHEMA public TO <user>;` |
+| Server starts but data doesn't load | Schema patches missing or out of order | Re-apply patches in numerical order from `schemas/patch-schema/` |
+
+## Performance Tuning
+
+For servers with many concurrent players, consider tuning PostgreSQL:
+
+```conf
+# /etc/postgresql/*/main/postgresql.conf
+
+shared_buffers = 2GB          # 25% of available RAM
+work_mem = 16MB               # Per-operation memory
+maintenance_work_mem = 512MB  # For VACUUM, CREATE INDEX
+```
+
+For high connection counts, consider [PgBouncer](https://www.pgbouncer.org/) for connection pooling. Restart PostgreSQL after changing `postgresql.conf`.
