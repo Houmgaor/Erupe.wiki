@@ -313,4 +313,4 @@ GitHub Actions runs on push to `main`, `develop`, `fix-*`, `feature-*` branches 
 3. Coverage report → Codecov
 4. Build Linux and Windows binaries
 
-Linting (`golangci-lint`) is currently disabled.
+Linting uses `golangci-lint`.
