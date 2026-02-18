@@ -78,7 +78,7 @@ psql -U postgres -d erupe -f schemas/bundled-schema/EventQuests.sql
 | `cafebonus` | Net Cafe time-based bonuses |
 | `scenario_counter` | Scenario/cutscene unlock tracking |
 
-### Guilds (14 tables)
+### Guilds (8 tables)
 
 | Table | Purpose |
 |-------|---------|

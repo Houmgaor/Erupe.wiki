@@ -149,7 +149,6 @@ Messages are normalized: Discord mentions become `@username`, emoji become `:emo
 | `db` | 5432 | PostgreSQL (auto-inits schema on first run via `setup.sh`) |
 | `pgadmin` | 5050 | Database admin UI (`user@pgadmin.com` / `password`) |
 | `server` | 53312, 8080, 53310, 54001-54008 | Erupe |
-| `web` | 80 | Apache for patch file hosting |
 
 ### Workflow
 
