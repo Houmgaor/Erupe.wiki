@@ -27,7 +27,7 @@ These define the item type you would receive from a Distribution or Event Tent D
 | 6  | Ranged               |
 | 7  | Item                 |
 | 8  | Furniture            |
-| 9  | UNKNOWN              |
+| 9  | Campaign Quest       |
 | 10 | Zenny                |
 | 11 | UNKNOWN              |
 | 12 | Festival Points      |
