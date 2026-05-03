@@ -42,9 +42,9 @@ Available courses (server-dependent). Names are case-insensitive; aliases shown 
 | 5 | `mobile` | | Mobile Course — mobile-linked features |
 | 6 | `premium` | | Premium Course — Poogie outfits, gallery, cosmetic features |
 | 7 | `pallone` | `extrac` | Pallone Course — Pallone/balloon features |
-| 8 | `assist` | `legend`, `rasta` | Assist Course — hire Rasta (partner NPCs) for quests |
+| 8 | `assist` | `legend`, `rasta` | Assist Course — hire Legendary Rasta (partner NPCs) for quests |
 | 9 | `n` | | N Course — Xbox/NetCafe time-based access |
-| 10 | `hiden` | `secret` | Hiden Course — unlocks Hiden skills (秘伝スキル) for weapon types |
+| 10 | `hiden` | `secret` | Hiden Course — increases the amount of 魂 obtained from Hardcore Quests，relaxes Skill Rank penalties/requirements and increases Rank point/Zenny gains |
 | 11 | `huntersupport` | `hunteraid`, `support`, `aid`, `royal` | Hunter Support Course — Hunter Navigation and support features |
 | 12 | `nboost` | `netcafeboost`, `boost` | N Boost Course — point and reward multipliers |
 | 26 | `netcafe` | `cafe`, `official` | NetCafe Course — official Net Cafe boost time and bonus rewards |
