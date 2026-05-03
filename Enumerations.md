@@ -101,7 +101,7 @@ These define the item type you would receive from a Distribution or Event Tent D
 | Series               | 24    |
 | Hunting Training     | 25    |
 | Daily                | 26    |
-| Frontier Quest       | 27    |
+| Frontier Quest (Clan Hall Only)       | 27    |
 | G Event              | 28    |
 | G Daily              | 30    |
 | G Urgent             | 31    |
