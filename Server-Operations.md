@@ -170,6 +170,7 @@ the operator's user ID.
 | GET | `/v2/admin/events` | Rows of the `events` table |
 | PUT | `/v2/admin/events/{festa\|diva\|vs\|mezfes}` | Start or restart a cycle at `{"startTime"}` (default now) |
 | DELETE | `/v2/admin/events/{type}` | Stop (remove the rows) |
+| POST | `/v2/admin/content/reload` | Synchronise the [content files](Database-Setup#content-files) (`game-data/content/`) into the database without a restart |
 
 Full request/response shapes: `docs/openapi.yaml` in the repository.
 

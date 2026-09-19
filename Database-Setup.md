@@ -9,7 +9,7 @@ content, and runs them on startup.
 ```
 server/migrations/
 ├── sql/    0001_init.sql, 0002_….sql, …   schema migrations, embedded in the binary
-└── seed/   *.sql                          default content, loaded once on a fresh database
+└── seed/   <table>/*.json, *.sql          default content, loaded once on a fresh database
 ```
 
 On every start Erupe:
@@ -21,11 +21,15 @@ On every start Erupe:
 3. Applies every `sql/NNNN_*.sql` not yet recorded in `schema_version`, in
    numerical order, each in its own transaction. A failing migration stops
    the server with the error in the log; nothing after it runs.
-4. If the database was **empty** before this start, loads every `seed/*.sql`
+4. If the database was **empty** before this start, loads every seed file
    (shops, event quests, gacha, Festa/Diva/Tournament defaults, campaigns).
    Seeds are not tracked in `schema_version` and are not re-run on later
    starts — an existing database keeps whatever content its operator has
    curated.
+5. If a `game-data/content/` directory exists, synchronises its
+   [content files](#content-files) into the database. This is how an
+   operator keeps shop rows and the like as files instead of SQL; without
+   the directory nothing happens.
 
 The version number is simply the highest applied migration. `0001` is the
 consolidated baseline (formerly the `init.sql` dump plus the `patch-schema/`
@@ -44,7 +48,7 @@ Log lines to expect on the first run:
 Applying migration 0001: 0001_init.sql
 …
 Database: Applied N migration(s), now at version V
-Database: Applied 13 seed data file(s)
+Database: Applied 17 seed data file(s)
 ```
 
 ### Upgrading
@@ -67,31 +71,120 @@ should be idempotent where practical (`IF NOT EXISTS`, `ON CONFLICT`). Schema
 changes belong here; **content does not** — a pricing tweak or a new shop row
 shipped as a migration reaches every operator's live database and can only be
 undone with another migration (see `0024`/`0026` for the cautionary example).
-Default content goes in `seed/`, which only affects new installs.
+Default content goes in `seed/`, which only affects new installs; an
+operator's own content goes in [content files](#content-files).
 
 ## Default content (seeds)
 
+Plain tabular content is JSON, one directory per table
+(`seed/<table>/*.json`); seeds that need real SQL (subqueries, procedural
+logic) stay `.sql`.
+
 | File | Content |
 |------|---------|
-| `EventQuests.sql` | Event quest rotation (~200 entries) |
-| `RoadShopItems.sql` | Hunting Road shop |
-| `FPointItems.sql` | Frontier Point shop |
-| `OtherShops.sql` | Miscellaneous shops |
-| `DivaShops.sql`, `DivaDefaults.sql` | Diva Defense shop and event defaults |
-| `FestaDefaults.sql` | Festa prize tiers |
+| `event_quests/default.json` | Event quest rotation (~290 entries) |
+| `shop_items/road.json` | Hunting Road shop (`shop_type` 10) |
+| `shop_items/diva.json` | Diva Defense shop (`shop_type` 8) |
+| `shop_items/other.json` | GCP and gacha-coin exchange shops (`shop_type` 5, 6, 7) |
+| `fpoint_items/default.json` | Frontier Point exchange list |
+| `diva_prizes/default.json` | Diva Defense prize ladder |
+| `festa_prizes/default.json`, `festa_trials/default.json` | Festa prize tiers and trial goals |
+| `campaigns/`, `campaign_categories/`, `campaign_category_links/`, `campaign_rewards/` | Example campaigns |
+| `cafebonus/default.json` | Net Cafe bonuses |
+| `scenario_counter/default.json` | Scenario counter initialisation |
 | `TournamentDefaults.sql` | Hunting Tournament defaults |
 | `GachaDemo.sql` | Three example gachas (normal, step-up, box) |
 | `DistributionDemo.sql` | Example gift-box distributions |
-| `CampaignDemo.sql` | Example campaigns |
-| `NetcafeDefaults.sql` | Net Cafe bonuses |
-| `ScenarioDefaults.sql` | Scenario counter initialisation |
+
+Each JSON file starts with a `comment` explaining what every column means,
+read from the handler that consumes it.
 
 They are demo-quality: enough to see every system working, not a curated
-live-server economy. Operators edit the tables afterwards (see
-[Common Admin Operations](#common-admin-operations)); those edits survive
-upgrades because seeds never re-run. To reload a seed on an existing database,
-run the file with `psql` — most seeds are plain `INSERT`s without
-`ON CONFLICT`, so clear the table first or expect duplicates.
+live-server economy. Operators edit the content afterwards — as
+[content files](#content-files), through the
+[operator API](Server-Operations#operator-endpoints-v2admin) for
+distributions and events, or directly in the tables; all three survive
+upgrades because seeds never re-run.
+
+## Content files
+
+Content files are the operator's counterpart of the seeds: the same JSON
+format, in a directory Erupe reads on every start and on request, and
+**synchronised** rather than inserted once. The file is the source of
+truth for the rows it covers — edit it, reload, and the table matches.
+
+```
+game-data/
+└── content/
+    └── shop_items/
+        └── road.json      ← a copy of seed/shop_items/road.json, edited
+```
+
+The directory is `ContentPath` in `config.json`, `game-data/content/` (next
+to the quest data) when unset. It does not have to exist; an install
+without it behaves exactly as before.
+
+### Starting from a seed
+
+```bash
+mkdir -p game-data/content/shop_items
+cp server/migrations/seed/shop_items/road.json game-data/content/shop_items/
+$EDITOR game-data/content/shop_items/road.json
+```
+
+Then either restart, or reload without downtime:
+
+```bash
+curl -s -X POST http://localhost:8080/v2/admin/content/reload -H "Authorization: Bearer $TOKEN"
+# {"dir":"game-data/content","files":[{"path":"shop_items/road.json","table":"shop_items","inserted":1,"updated":3,"deleted":0}]}
+```
+
+Shop rows are read per request, so the change is visible in game at once.
+
+### Format
+
+```json
+{
+  "comment": "Free text; what the columns mean.",
+  "key":   ["shop_type", "shop_id", "item_id"],
+  "scope": {"shop_type": 10},
+  "rows": [
+    {"shop_id": 4, "item_id": 11664, "cost": 20000, "quantity": 1, "min_hr": 0, "min_sr": 0, "min_gr": 1, "store_level": 1, "max_quantity": 0, "road_floors": 0, "road_fatalis": 0}
+  ]
+}
+```
+
+- The **table** is the directory name. A file can hold rows for one table.
+- **`key`** (required) names the columns that identify a row — a natural key
+  such as shop + item, never the serial `id`, which the database assigns.
+  An existing row with the same key is updated in place and keeps its `id`,
+  so per-character purchase counters (`shop_items_bought`) survive a price
+  change. A row with a new key is inserted. Two rows with the same key are
+  an error.
+- **`scope`** (optional) says which rows the file *owns*, as column → value
+  or column → list of values. Rows in scope that the file no longer lists
+  are **deleted**; a row outside the scope is refused. Rows may leave a
+  scalar scope column out (it is filled in). `{}` means the whole table.
+  Without `scope`, the file only inserts and updates.
+- Every row must have the same columns. Values are JSON; `{"raw": "NOW()"}`
+  passes a SQL expression through.
+- `truncate` and `onConflict` are seed-only and ignored here, so a seed
+  file copies over unchanged.
+
+Each file is applied in its own transaction. A malformed file stops the
+run (the server keeps running on what the database holds; the reload
+endpoint answers `422` with the file name). Several files may target the
+same table with different scopes, e.g. `road.json` for `shop_type` 10 and
+`event.json` for a temporary tab.
+
+### Which tables
+
+Any table whose rows are plain data works; the shipped seeds declare a
+`key` for `shop_items`, `fpoint_items`, `diva_prizes`, `festa_prizes`,
+`festa_trials`, `event_quests`, `cafebonus`, `scenario_counter` and the
+campaign tables. Distributions and event cycles are better driven through
+the [operator API](Server-Operations#operator-endpoints-v2admin), which
+knows their side tables.
 
 ## Key Tables
 
