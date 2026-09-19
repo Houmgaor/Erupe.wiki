@@ -8,62 +8,63 @@ Most core systems are functional: quests, guilds, multiplayer, shops/gacha, mail
 
 ### Prerequisites
 
-- **Go 1.25+**
-- **PostgreSQL** (14+ recommended)
-- **Game client files** — legally obtained MHF client (quest/scenario binaries go in `bin/`)
+- **PostgreSQL** (14+ recommended) — the only thing Erupe needs installed. Go 1.25+ only if you build from source.
+- **Quest/scenario data** — see [Server Operations](Server-Operations#quest--scenario-files); `binsync` fetches it.
+- Players need a game client; see [Client Distribution](Client-Distribution).
 
-### 1. Set Up the Database
+### 1. Get Erupe
 
-Create a PostgreSQL database named `erupe`, then restore the base schema:
-
-```bash
-createdb -U postgres erupe
-pg_restore -U postgres -d erupe schemas/init.sql
-```
-
-The `init.sql` is a pg_dump archive (not plain SQL) that bootstraps the schema to v9.1.0.
-
-Then apply patch schemas **in numerical order**:
-
-```bash
-psql -U postgres -d erupe -f schemas/patch-schema/00-psn-id.sql
-psql -U postgres -d erupe -f schemas/patch-schema/01-wiiu-key.sql
-# ... continue through all patches
-```
-
-Optionally load demo data from `schemas/bundled-schema/` for shops, events, gacha, etc.:
-
-```bash
-psql -U postgres -d erupe -f schemas/bundled-schema/EventQuests.sql
-psql -U postgres -d erupe -f schemas/bundled-schema/OtherShops.sql
-# ... any others you want
-```
-
-### 2. Configure
-
-Copy `config.example.json` to `config.json` and edit it. At minimum, set:
-- `Host` — your server IP (or `127.0.0.1` for local play)
-- `Database` — PostgreSQL connection details
-- `ClientMode` — must match your game client version (default: `ZZ`)
-
-See [Erupe Configuration](Erupe-Configuration) for full reference.
-
-### 3. Build and Run
+Download `erupe-ce` (Linux) or `erupe.exe` (Windows) from the
+[latest release](https://github.com/Houmgaor/Erupe/releases/latest), or build it:
 
 ```bash
 go build -o erupe-ce
+```
+
+### 2. First run
+
+Run the binary with no `config.json` next to it and it opens a **setup wizard**
+at `http://localhost:8080`: it asks for your PostgreSQL credentials, creates
+the `erupe` database if it does not exist, writes `config.json`, and can fetch
+the quest data ("Sync Now"). `./erupe-ce --setup` reopens it later.
+
+Prefer files? Create the database yourself and copy the example config:
+
+```bash
+createdb -U postgres erupe
+cp config.example.json config.json   # set Host, Database.*, ClientMode
+```
+
+There is no SQL to run by hand. On startup Erupe applies its embedded schema
+migrations, and on a brand-new database also loads the default content (shops,
+event quests, gacha, Festa/Diva/Tournament defaults). See
+[Database Setup](Database-Setup) for how that works and what to back up.
+
+### 3. Configure
+
+At minimum, in `config.json`:
+- `Host` — your public IP or hostname (`127.0.0.1` for local play)
+- `Database` — PostgreSQL connection details
+- `ClientMode` — must match the game client version your players use (default `ZZ`)
+
+See [Erupe Configuration](Erupe-Configuration) for the full reference.
+
+### 4. Run
+
+```bash
 ./erupe-ce
 ```
 
-### Docker Alternative
+### Docker alternative
 
-From the `docker/` directory:
+From the `docker/` directory (see `docker/README.md`):
 
 ```bash
-docker compose up db pgadmin    # Start PostgreSQL + pgAdmin (http://localhost:5050)
-# Use pgAdmin to restore init.sql and apply patch schemas
-docker compose up server        # Start Erupe
+cp ../config.example.json config.json   # Database.Host = "db", Database.Password = "password"
+docker compose up                        # PostgreSQL + pgAdmin (http://localhost:5050) + Erupe
 ```
+
+The schema is applied automatically on first start, the same way as a native install.
 
 ## Wiki Pages
 

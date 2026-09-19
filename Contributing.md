@@ -56,14 +56,12 @@ Erupe/
 │   ├── stringstack/         #   Stack for stage movement history
 │   └── stringsupport/       #   String utilities
 │
-├── schemas/                 # PostgreSQL schema management
-│   ├── init.sql             #   Base schema (pg_dump format, bootstraps to v9.1.0)
-│   ├── patch-schema/        #   Incremental dev patches (apply in order)
-│   ├── update-schema/       #   Consolidated release schemas
-│   └── bundled-schema/      #   Demo data (shops, events, gacha)
+├── server/migrations/       # PostgreSQL schema, embedded in the binary and applied on startup
+│   ├── sql/                 #   0001_init.sql baseline + numbered migrations
+│   └── seed/                #   Default content loaded once on a fresh database
 │
-├── bin/                     # Game data files (served to clients)
-│   ├── quests/              #   Quest binaries
+├── game-data/               # Quest/scenario/road data (formerly bin/; fetched by binsync)
+│   ├── quests/              #   Quest files (.bin or .json)
 │   ├── scenarios/           #   Cutscene/scenario files
 │   └── events/              #   Event quest archives
 │
@@ -77,7 +75,7 @@ Erupe/
 
 - **Implementing a feature?** Start with the `handlers_*.go` file for that game system, then check the packet structs in `network/mhfpacket/`.
 - **Fixing a bug?** Enable packet logging (see [Debugging](#debugging)) and trace from `handlers_table.go` to the relevant handler.
-- **Adding a DB table?** Create a new patch in `schemas/patch-schema/` with the next number in sequence.
+- **Adding a DB table?** Add `server/migrations/sql/NNNN_description.sql` with the next free number; it is applied automatically. See [Database Setup](Database-Setup#adding-a-migration-developers).
 - **Understanding binary formats?** `common/byteframe/` is the serialization layer used everywhere.
 
 ## Adding a Packet Handler

@@ -334,7 +334,7 @@ The following can be edited via the database for gameplay customization.
 - Net-Cafe
 - [Scenarios](https://github.com/ZeruLight/Erupe/wiki/Scenarios)
 
-There are examples of these in `/schemas/bundled-schema/`.
+There are examples of these in `server/migrations/seed/`, loaded automatically on a fresh database (see [Database Setup](Database-Setup#default-content-seeds)).
 
 # Production Security Checklist
 

@@ -1,59 +1,97 @@
 # Database Setup
 
-Erupe uses PostgreSQL. The schema is managed through three layers: a base dump, incremental patches, and optional demo data.
+Erupe uses PostgreSQL and manages the schema itself. There is nothing to
+restore or apply by hand: the binary carries its migrations and default
+content, and runs them on startup.
 
-## Initial Setup
+## How the schema is managed
 
-Create the database and restore the base schema (pg_dump custom format, not plain SQL):
-
-```bash
-createdb -U postgres erupe
-pg_restore -U postgres -d erupe schemas/init.sql
+```
+server/migrations/
+├── sql/    0001_init.sql, 0002_….sql, …   schema migrations, embedded in the binary
+└── seed/   *.sql                          default content, loaded once on a fresh database
 ```
 
-This bootstraps the schema to v9.1.0.
+On every start Erupe:
 
-## Patch Schemas
+1. Creates the `schema_version` table if it is missing.
+2. Detects a database that predates the migration system (tables present, no
+   `schema_version` rows) and marks the `0001_init.sql` baseline as applied, so
+   an install from before 9.2 upgrades in place.
+3. Applies every `sql/NNNN_*.sql` not yet recorded in `schema_version`, in
+   numerical order, each in its own transaction. A failing migration stops
+   the server with the error in the log; nothing after it runs.
+4. If the database was **empty** before this start, loads every `seed/*.sql`
+   (shops, event quests, gacha, Festa/Diva/Tournament defaults, campaigns).
+   Seeds are not tracked in `schema_version` and are not re-run on later
+   starts — an existing database keeps whatever content its operator has
+   curated.
 
-Apply all files in `schemas/patch-schema/` **in numerical order**. Each patch is idempotent but must follow the previous ones:
+The version number is simply the highest applied migration. `0001` is the
+consolidated baseline (formerly the `init.sql` dump plus the `patch-schema/`
+series); numbers are not necessarily contiguous.
 
-```bash
-for f in schemas/patch-schema/*.sql; do
-  psql -U postgres -d erupe -f "$f"
-done
-```
-
-Notable patches:
-| Patch | Effect |
-|-------|--------|
-| `00-psn-id.sql` | Adds PSN ID column to users |
-| `02-tower.sql` | Adds Tower mode tables |
-| `08-kill-counts.sql` | Adds kill_logs table |
-| `10-rework-distributions.sql` | Migrates distribution system (**deletes old distribution data**) |
-| `12-event_quest_cycling.sql` | Adds event quest rotation timestamps |
-| `14-fix-fpoint-trades.sql` | Reworks FPoint shop (**deletes old FPoint items**) |
-| `16-discord-password-resets.sql` | Adds Discord account linking columns |
-
-## Bundled Demo Data
-
-Optional SQL files in `schemas/bundled-schema/` populate game content. Load any you want:
+### Fresh install
 
 ```bash
-psql -U postgres -d erupe -f schemas/bundled-schema/EventQuests.sql
+createdb -U postgres erupe      # or let the setup wizard do it
+./erupe-ce                      # applies 0001…, then the seeds
 ```
+
+Log lines to expect on the first run:
+
+```
+Applying migration 0001: 0001_init.sql
+…
+Database: Applied N migration(s), now at version V
+Database: Applied 13 seed data file(s)
+```
+
+### Upgrading
+
+Stop the server, replace the binary, start it. Pending migrations are
+applied before it accepts connections. Back up first (below): migrations
+can rewrite data, and there is no automatic rollback.
+
+To see where a database stands:
+
+```sql
+SELECT version, filename, applied_at FROM schema_version ORDER BY version;
+```
+
+### Adding a migration (developers)
+
+Create `server/migrations/sql/NNNN_short_description.sql` with the next free
+number. It must be plain SQL that PostgreSQL can run in one transaction, and
+should be idempotent where practical (`IF NOT EXISTS`, `ON CONFLICT`). Schema
+changes belong here; **content does not** — a pricing tweak or a new shop row
+shipped as a migration reaches every operator's live database and can only be
+undone with another migration (see `0024`/`0026` for the cautionary example).
+Default content goes in `seed/`, which only affects new installs.
+
+## Default content (seeds)
 
 | File | Content |
 |------|---------|
-| `DistributionDemo.sql` | Gift box items (equipment, item box pages) |
-| `DivaShops.sql` | Diva Defense shop items |
-| `EventQuests.sql` | ~200+ event quest definitions |
-| `FestaDefaults.sql` | Festa prize tiers (personal/guild, soul thresholds) |
-| `FPointItems.sql` | ~100+ Frontier Point shop items |
-| `GachaDemo.sql` | 3 gacha examples (normal, step-up, box) |
-| `NetcafeDefaults.sql` | Net Cafe bonus items |
-| `OtherShops.sql` | Miscellaneous shop data |
-| `RoadShopItems.sql` | Road shop unlockables |
-| `ScenarioDefaults.sql` | Scenario counter initialization |
+| `EventQuests.sql` | Event quest rotation (~200 entries) |
+| `RoadShopItems.sql` | Hunting Road shop |
+| `FPointItems.sql` | Frontier Point shop |
+| `OtherShops.sql` | Miscellaneous shops |
+| `DivaShops.sql`, `DivaDefaults.sql` | Diva Defense shop and event defaults |
+| `FestaDefaults.sql` | Festa prize tiers |
+| `TournamentDefaults.sql` | Hunting Tournament defaults |
+| `GachaDemo.sql` | Three example gachas (normal, step-up, box) |
+| `DistributionDemo.sql` | Example gift-box distributions |
+| `CampaignDemo.sql` | Example campaigns |
+| `NetcafeDefaults.sql` | Net Cafe bonuses |
+| `ScenarioDefaults.sql` | Scenario counter initialisation |
+
+They are demo-quality: enough to see every system working, not a curated
+live-server economy. Operators edit the tables afterwards (see
+[Common Admin Operations](#common-admin-operations)); those edits survive
+upgrades because seeds never re-run. To reload a seed on an existing database,
+run the file with `psql` — most seeds are plain `INSERT`s without
+`ON CONFLICT`, so clear the table first or expect duplicates.
 
 ## Key Tables
 
@@ -190,7 +228,9 @@ psql -U postgres -d erupe -c "SELECT pg_size_pretty(pg_database_size('erupe'));"
 | `password authentication failed` | Wrong password or user | Verify `Database.Password` in `config.json`. Check user exists: `psql -U postgres -c "\du"` |
 | `database "erupe" does not exist` | Database not created | Run `createdb -U postgres erupe` |
 | `permission denied for table` | User lacks privileges | `GRANT ALL ON ALL TABLES IN SCHEMA public TO <user>;` |
-| Server starts but data doesn't load | Schema patches missing or out of order | Re-apply patches in numerical order from `schemas/patch-schema/` |
+| `Database migration failed: applying NNNN_….sql` | A migration hit an error (usually a manual schema edit that conflicts with it) | Read the SQL error in the log, fix the conflicting object, restart; the migration retries |
+| Server starts but shops/quests are empty | Database was not empty on first start, so seeds were skipped | Load the wanted `server/migrations/seed/*.sql` files with `psql` |
+| Old install: "Detected existing database without schema_version tracking" | Expected once when upgrading from before 9.2 | Nothing to do |
 
 ## Performance Tuning
 
