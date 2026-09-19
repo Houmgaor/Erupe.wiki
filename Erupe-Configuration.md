@@ -9,8 +9,8 @@
 | DisableSoftCrash       | Disables some crash outputs and in-game shutdown timer                                                              | false        |                                                                                       |
 | HideLoginNotice        | Hides the notices that appear on login from `LoginNotices`                                                          | true         |                                                                                       |
 | LoginNotices           | Array of MHFML-formatted login notices (see below)                                                                  |              |                                                                                       |
-| PatchServerManifest    | See [ZeruLight/Servers](https://github.com/ZeruLight/Servers#mhf-patch-server-api)                                  |              |                                                                                       |
-| PatchServerFile        | See [ZeruLight/Servers](https://github.com/ZeruLight/Servers#mhf-patch-server-api)                                  |              |                                                                                       |
+| PatchServerManifest    | Bare host (no scheme) the sign server hands to the original launcher for `/mhf_file.php`; see [Client Distribution](Client-Distribution) |              | Required for PS3 clients                                                              |
+| PatchServerFile        | Bare host (no scheme) the original launcher fetches `/mhfdat/…` from; usually the same as above                       |              | Required for PS3 clients                                                              |
 | ScreenshotAPIURL       | See [ZeruLight/Servers](https://github.com/ZeruLight/Servers#mhf-screenshot-bbs-api)                                |              |                                                                                       |
 | DeleteOnSaveCorruption | Flags characters with corrupted savedata as deleted, can be used as punishment for cheaters                         | false        |                                                                                       |
 | ClientMode             | Changes the targeted Client Version, see [Client Versions](https://github.com/ZeruLight/Erupe/wiki/Client-Versions) | ZZ           |                                                                                       |
@@ -122,6 +122,22 @@ Login notices use MHFML (Monster Hunter Frontier Markup Language) tags:
 | EnableNierEvent                | Enables the Nier event in the Rasta Bar                                                  | false   |                 |
 | DisableRoad                    | Disables the Hunting Road                                                                | false   |                 |
 | SeasonOverride                 | Enables quests to use the current Season and time                                        | false   |                 |
+
+### `API` Configuration
+
+The REST API (default port 8080) used by mhf-outpost, web sign-up pages and save export. Endpoints are listed in [Server Operations → API Server](Server-Operations#api-server).
+
+| Config Item         | Description                                                                                          | Default | Options |
+|---------------------|------------------------------------------------------------------------------------------------------|---------|---------|
+| Enabled             | Start the API server                                                                                 | true    |         |
+| Port                | Listening port                                                                                       | 8080    |         |
+| PatchServer         | Origin (`http://host[/subdir]`) of the game-file tree, returned as `patchServer` by `POST /v2/login` so mhf-outpost can sync; see [Client Distribution](Client-Distribution) |         | Leave empty if you host no files |
+| Banners             | `[{"src", "link"}]` images shown by launcher UIs (`GET /launcher`)                                    | []      |         |
+| Messages            | `[{"message", "date", "kind", "link"}]` notices shown by launcher UIs (`kind`: 0 default, 1 new)    | []      |         |
+| Links               | `[{"name", "icon", "link"}]` shown by launcher UIs                                                   | []      |         |
+| LandingPage.Enabled | Serve a browser landing page at `/`                                                                  | true    |         |
+| LandingPage.Title   | Landing page title                                                                                   |         |         |
+| LandingPage.Content | Landing page body, raw HTML allowed                                                                  |         |         |
 
 ### `Logging` Configuration
 

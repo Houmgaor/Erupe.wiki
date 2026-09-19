@@ -70,6 +70,7 @@ docker compose up server        # Start Erupe
 ### Setup & Operations
 - **[Database Setup](Database-Setup)** — schema management, table reference, bundled demo data, common admin SQL
 - **[Server Operations](Server-Operations)** — quest/scenario files, save system, REST API, Discord bot, Docker
+- **[Client Distribution](Client-Distribution)** — what to host so players can connect: mhf-outpost vs original launcher, patch tree (game-file sync), launcher page, ports
 - **[Erupe Configuration](Erupe-Configuration)** — full config.json reference (general, debug, gameplay, worlds, courses)
 - **[Commands](Commands)** — in-game chat commands (general, admin, Raviente)
 - **[Player Commands](Player-Commands)** — player-friendly command reference with usage examples
