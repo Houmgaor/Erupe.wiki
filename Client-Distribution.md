@@ -155,24 +155,53 @@ has and downloads only the differences; it never deletes files, so removing
 something from the tree does not remove it from players' installs.
 Zero-byte files must be left out of the manifest.
 
-### Generating the manifest
+### Option 1 — let Erupe serve it (simplest)
 
-`docs/patch-server/genMhfKey.py` in the Erupe repository (from
-Mezeporta/Servers) walks `mhfdat/` and writes `key00.txt`; rename it to
-`key.txt`. Run it from the `patch/` directory:
+```json
+"API": {
+  "Enabled": true,
+  "Port": 8080,
+  "PatchTree": { "Enabled": true, "Root": "patch" }
+}
+```
+
+Put the files under `patch/mhfdat/{exe,dat}` (relative to the working
+directory, or give an absolute `Root`) and start Erupe. On startup it checks
+whether any file is newer than `key.txt` and, if so, regenerates the
+manifest in the background (about 4 s for a ZZ tree on a warm disk; the
+manifest route answers 503 until it is done). `chk.txt` is not needed. The
+tree is then served on the API port:
+
+```
+http://<Host>:8080/mhf_file.php?key=1
+http://<Host>:8080/mhfdat/exe/mhfo-hd.dll
+```
+
+`API.PatchServer` defaults to `http://<Host>:<API.Port>` when `PatchTree` is
+enabled, so mhf-outpost needs nothing else. For the original launcher, set
+`PatchServerManifest`/`PatchServerFile` to `<Host>:8080`; whether `mhl.dll`
+honours a port in that string has not been verified, so if it fails, put the
+API behind a reverse proxy on port 80 and point all three settings at the
+proxy's address.
+
+Updating the tree is: replace the files, restart Erupe (or run `patchtree gen`
+below, no restart needed).
+
+### Option 2 — serve it from a web server
+
+Generate the manifest with either tool from the Erupe repository, run from
+the `patch/` directory:
 
 ```bash
-cd patch
-python3 genMhfKey.py          # PC, CRC32 → key00.txt
-mv key00.txt key.txt
-printf '[mhf Check Message:0]' > chk.txt
+go build -o patchtree ./cmd/patchtree && ./patchtree gen --root patch   # writes patch/key.txt
+# or
+cd patch && python3 genMhfKey.py && mv key00.txt key.txt                 # docs/patch-server/genMhfKey.py
+printf '[mhf Check Message:0]' > patch/chk.txt
 ```
 
 Re-run it every time you change a file in the tree (translation update, new
 DLL, …). Nothing needs restarting — clients pick up the new manifest on their
 next launch.
-
-### Serving it
 
 Any static file server works for `/mhfdat/`; `/mhf_file.php` just needs the
 query string mapped to the two text files. A complete nginx example is in
@@ -203,7 +232,9 @@ curl -sI 'http://frontier.example.com/mhfdat/exe/mhfo-hd.dll'     # 200, Content
 
 A ZZ tree is about 5.3 GB and 5 000 files. Put it on a disk that can take
 several players doing a first install at once; there is no throttling on the
-client side.
+client side. That is the one reason to prefer option 2 on a busy server:
+nginx serving static files costs less than the Go process doing it, and it
+keeps download traffic off the API port.
 
 ### What goes in the tree
 
@@ -228,8 +259,8 @@ launcher can check before syncing.
 | 53312 | TCP | Sign server |
 | 53310 | TCP | Entrance server |
 | 54001+ | TCP | One per channel in `Entrance.Entries[].Channels` |
-| 8080 | TCP | REST API (mhf-outpost, sign-up pages) |
-| 80 | TCP | Patch tree and launcher page (plain HTTP, required) |
+| 8080 | TCP | REST API (mhf-outpost, sign-up pages); also the patch tree with `API.PatchTree` |
+| 80 | TCP | Patch tree and launcher page when served by a web server (plain HTTP, required) |
 
 See [Server Operations → Firewall](Server-Operations#firewall-configuration)
 for `ufw` examples.
@@ -238,7 +269,7 @@ for `ufw` examples.
 
 - [ ] `Host` is the public IP/hostname; `Entrance.Entries[].IP` too
 - [ ] `ClientMode` matches the client build you distribute
-- [ ] `API.Enabled: true` and `API.PatchServer` set (mhf-outpost)
+- [ ] `API.Enabled: true`; `API.PatchTree.Enabled: true` or `API.PatchServer` set (mhf-outpost)
 - [ ] `PatchServerManifest` / `PatchServerFile` set (original launcher)
 - [ ] `key.txt` regenerated after the last change to `mhfdat/`
 - [ ] `curl 'http://<host>/mhf_file.php?chk=1'` returns `[mhf Check Message:0]` over **plain HTTP**

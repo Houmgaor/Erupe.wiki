@@ -132,6 +132,8 @@ The REST API (default port 8080) used by mhf-outpost, web sign-up pages and save
 | Enabled             | Start the API server                                                                                 | true    |         |
 | Port                | Listening port                                                                                       | 8080    |         |
 | PatchServer         | Origin (`http://host[/subdir]`) of the game-file tree, returned as `patchServer` by `POST /v2/login` so mhf-outpost can sync; see [Client Distribution](Client-Distribution) |         | Leave empty if you host no files |
+| PatchTree.Enabled   | Serve the game-file tree from the API port (`/mhf_file.php`, `/mhfdat/`) and regenerate its manifest on startup; sets `PatchServer` to `http://<Host>:<Port>` if empty | false   |         |
+| PatchTree.Root      | Directory holding `mhfdat/{exe,dat}` (and the generated `key.txt`)                                   | patch   |         |
 | Banners             | `[{"src", "link"}]` images shown by launcher UIs (`GET /launcher`)                                    | []      |         |
 | Messages            | `[{"message", "date", "kind", "link"}]` notices shown by launcher UIs (`kind`: 0 default, 1 new)    | []      |         |
 | Links               | `[{"name", "icon", "link"}]` shown by launcher UIs                                                   | []      |         |
