@@ -148,6 +148,53 @@ The optional REST API (default port 8080) provides launcher integration and acco
 | POST | `/character/delete` | Delete character (requires token + charId) |
 | POST | `/character/export` | Export character save data |
 
+### Operator Endpoints (`/v2/admin`)
+
+Everything an operator used to do with `psql`, behind the API. Sign in
+normally (`POST /v2/login`) with an account whose `users.op` flag is set and
+use the returned token; non-operators get `403`. Every change is logged with
+the operator's user ID.
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/v2/admin/users?q=&limit=` | Search accounts (rights, op, ban state) |
+| GET | `/v2/admin/users/{id}` | Account detail with characters |
+| PATCH | `/v2/admin/users/{id}` | `{"op": bool}` and/or `{"rights": n}`; you cannot remove your own op flag |
+| POST | `/v2/admin/users/{id}/password` | `{"password": "…"}` reset |
+| POST | `/v2/admin/users/{id}/ban` | Optional `{"expires": "<RFC 3339>"}`; permanent otherwise |
+| DELETE | `/v2/admin/users/{id}/ban` | Unban |
+| GET / POST | `/v2/admin/notices` | Login notices shown after the static `LoginNotices`; `{"body", "expires"?}`; no restart needed |
+| DELETE | `/v2/admin/notices/{id}` | Remove a notice |
+| GET / POST | `/v2/admin/distributions` | Gift-box distributions; `POST` takes the header fields plus `items: [{itemType, itemId, quantity}]` |
+| GET / DELETE | `/v2/admin/distributions/{id}` | Detail with items / delete |
+| GET | `/v2/admin/events` | Rows of the `events` table |
+| PUT | `/v2/admin/events/{festa\|diva\|vs\|mezfes}` | Start or restart a cycle at `{"startTime"}` (default now) |
+| DELETE | `/v2/admin/events/{type}` | Stop (remove the rows) |
+
+Full request/response shapes: `docs/openapi.yaml` in the repository.
+
+**First operator.** Nothing can grant the first `op` flag but the database:
+
+```sql
+UPDATE users SET op = true WHERE username = 'your-account';
+```
+
+After that, further operators are promoted with `PATCH /v2/admin/users/{id}`.
+
+Example — announce a maintenance and restart Diva Defense tonight at midnight JST:
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8080/v2/login \
+  -H 'Content-Type: application/json' -d '{"username":"admin","password":"…"}' | jq -r .user.token)
+
+curl -s -X POST http://localhost:8080/v2/admin/notices -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"body":"~C05Maintenance tonight 02:00–03:00 CEST","expires":"2026-09-20T03:00:00+02:00"}'
+
+curl -s -X PUT http://localhost:8080/v2/admin/events/diva -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"startTime":"2026-09-19T15:00:00Z"}'
+```
+
 ### Screenshot Endpoints
 
 | Method | Path | Purpose |

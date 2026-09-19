@@ -143,6 +143,11 @@ run the file with `psql` — most seeds are plain `INSERT`s without
 
 ## Common Admin Operations
 
+Most of these have an API equivalent since 9.5 — see
+[Server Operations → Operator Endpoints](Server-Operations#operator-endpoints-v2admin).
+The SQL remains valid for scripts and one-offs.
+
+
 ### Add an event quest
 ```sql
 INSERT INTO event_quests (max_players, quest_type, quest_id, mark)
