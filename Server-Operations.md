@@ -171,8 +171,28 @@ the operator's user ID.
 | PUT | `/v2/admin/events/{festa\|diva\|vs\|mezfes}` | Start or restart a cycle at `{"startTime"}` (default now) |
 | DELETE | `/v2/admin/events/{type}` | Stop (remove the rows) |
 | POST | `/v2/admin/content/reload` | Synchronise the [content files](Database-Setup#content-files) (`game-data/content/`) into the database without a restart |
+| GET / PATCH | `/v2/admin/config` | Read `config.json` with every option's description, value, default and restart state; change options (`{"set": {"GameplayOptions.MaximumRP": 60000}, "unset": ["Host"]}`), written on restart |
 
 Full request/response shapes: `docs/openapi.yaml` in the repository.
+
+### Config Editor (`/admin`)
+
+Open `http://<server>:<API.Port>/admin` and sign in with an operator account
+to edit `config.json` in the browser (9.7.0 and later):
+
+- Every option is listed by section with its description, default and allowed
+  range. Risky options (database, ports, debug switches) carry a warning;
+  secrets (database password, Discord token) are never shown, only replaced.
+- Values are checked before saving, and the whole file must still load. The
+  previous file is kept as `config.json.bak`; keys you did not touch keep
+  their order and spelling.
+- Changes apply when Erupe restarts. Options saved but not yet loaded are
+  marked *restart needed*.
+- Keys Erupe does not recognise, such as a misspelt option or one placed in
+  the wrong section, are listed at the top of the page. Erupe also logs them at
+  startup. Such a key is ignored, so the option it was meant for keeps its
+  default.
+- Only a JSON config file can be edited; a YAML or TOML one is shown read-only.
 
 **First operator.** Nothing can grant the first `op` flag but the database:
 
