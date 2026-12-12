@@ -133,6 +133,72 @@ When enabled, every save operation writes a backup to `save-backups/<characterID
 
 If `DeleteOnSaveCorruption` is enabled, characters with corrupt save data are flagged as deleted. When disabled (default), the character remains in the database but may be unplayable.
 
+### Transferring a Character to Another Server
+
+A save can be moved between Erupe instances as a JSON file. Two modes exist: **self-service** (players do it themselves, recommended when both servers allow it) and **operator** (the admin issues the token by hand).
+
+Both require the destination server to run the **same `ClientMode`**: the save blobs are binary and their layout depends on the game version.
+
+#### Self-service
+
+On the destination server, in `config.json`:
+
+```json
+"SavedataExport": {
+  "Enabled": true,
+  "TokenTTL": 3600,
+  "MaxExportsPerHr": 6,
+  "MaxTokensPerHr": 6
+}
+```
+
+`Enabled` is **off by default**: while false, `/characters/{id}/export` and `/characters/{id}/import-token` answer 404. The other limits are per account per hour (0 = unlimited) and exist because a save download is far more than a normal launcher call.
+
+The player then:
+
+```bash
+# 1. On the source server: download the save (manifest + full character row)
+TOKEN=$(curl -s -X POST http://source:8080/v2/login \
+  -H 'Content-Type: application/json' -d '{"username":"joueur","password":"…"}' | jq -r .user.token)
+curl -s -H "Authorization: Bearer $TOKEN" \
+  http://source:8080/v2/characters/42/export -o char42.json
+
+# 2. On the destination server: issue a one-time import token for a character
+#    they already created there (same account)
+TOKEN2=$(curl -s -X POST http://dest:8080/v2/login \
+  -H 'Content-Type: application/json' -d '{"username":"joueur","password":"…"}' | jq -r .user.token)
+IMPORT=$(curl -s -X POST http://dest:8080/v2/characters/7/import-token \
+  -H "Authorization: Bearer $TOKEN2" | jq -r .import_token)
+
+# 3. Import
+jq --arg t "$IMPORT" '. + {import_token: $t}' char42.json \
+  | curl -s -X POST http://dest:8080/v2/characters/7/import \
+      -H "Authorization: Bearer $TOKEN2" \
+      -H 'Content-Type: application/json' -d @-
+```
+
+The export is refused (409/429) when the character is unfinished, when its stored checksum does not match, or when an import token is already pending for it. The import rejects (400) a save that does not match its exported `savedata_hash`, so a corrupt download cannot overwrite a good character.
+
+#### Operator mode
+
+Without `SavedataExport.Enabled`, an operator does the same with `cmd/saveutil`:
+
+```bash
+./saveutil export --config config.json --char-id 42 --output char42.json
+./saveutil grant-import --config config.json --char-id 42 --ttl 24h   # on the destination
+./saveutil revoke-import --config config.json --char-id 42            # cancel a pending token
+```
+
+The same token still goes through `POST /v2/characters/{id}/import`.
+
+#### After importing
+
+No special step is needed if the export came from a server running the hash check. If you imported a save whose hash did not match (or set `DisableSaveIntegrityCheck` on the source), either set `"DisableSaveIntegrityCheck": true` on the destination or, preferably, `UPDATE characters SET savedata_hash = NULL WHERE id = <id>;` — the next save recomputes it.
+
+#### What is not transferred
+
+Only the character. The account, guild membership, quest/achievement history and other cross-character state stay on the source server.
+
 ## API Server
 
 The optional REST API (default port 8080) provides launcher integration and account management.
