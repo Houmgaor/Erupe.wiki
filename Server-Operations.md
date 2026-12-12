@@ -355,19 +355,25 @@ Messages are normalized: Discord mentions become `@username`, emoji become `:emo
 
 | Service | Port | Purpose |
 |---------|------|---------|
-| `db` | 5432 | PostgreSQL (Erupe creates the schema with its embedded migrations on first start) |
+| `db` | 5432 | PostgreSQL 18 (Erupe creates the schema with its embedded migrations on first start) |
 | `pgadmin` | 5050 | Database admin UI (`user@pgadmin.com` / `password`) |
-| `server` | 53312, 8080, 53310, 54001-54008 | Erupe |
+| `server` | 53312 sign, 53310 entrance, 8080 API, 54001–54008 channels | Erupe |
+
+The channel ports published by the compose file are 54001–54008, matching the six default `Entrance.Entries` worlds. If you add a channel to `config.json`, add its port to the `server.ports` list too, or Docker will not forward it.
 
 ### Workflow
 
 ```bash
 cd docker/
-docker compose up db pgadmin       # 1. Start DB (auto-applies schemas on first run)
-# Configure config.json (use "db" as database host)
-# Place quest/scenario files in game-data/
-docker compose up server           # 2. Start Erupe
+cp ../config.example.json config.json
+#   then edit it: "Database.Host": "db" and "Database.Password": "password" (as in compose),
+#   and "Host" to the address players use
+docker compose up db pgadmin       # 1. Start DB and pgAdmin
+# Place quest/scenario files in game-data/ (mounted at /app/game-data)
+docker compose up server           # 2. Start Erupe; migrations and seeds apply automatically
 ```
+
+`config.json` must exist in `docker/` before the first start: the compose file mounts `./config.json` into the container, and the setup wizard cannot run there. The `server` service waits for the database healthcheck, so a first run is safe. The image tag is `main`, which does not move on its own — update explicitly with `docker compose pull && docker compose up -d`.
 
 ### Data Persistence
 
@@ -377,18 +383,34 @@ docker compose up server           # 2. Start Erupe
 
 ### Troubleshooting
 
+| Symptom | Cause and fix |
+|---------|---------------|
+| `server` exits with `connection refused` | `Database.Host` still says `localhost`; inside compose it must be `db` |
+| Players connect but no channel appears | A channel port is not published by Docker, or does not match `Entrance.Entries` |
+| No file logging | Expected: the container logs to stdout. Use `docker compose logs -f server`, or configure a logging driver |
+
 The compose file pulls `ghcr.io/mezeporta/erupe:main`. To run a local build, uncomment the `build:` block in `docker-compose.yml` and run `docker compose build` after updating.
 
 ## Firewall Configuration
 
-Open the sign, entrance, and channel server ports for incoming TCP connections. Adjust the channel port range to match your `Entrance.Entries` configuration.
+Players need three kinds of port open, **plus the API port** if launchers or the game's screenshot upload reach it:
+
+| Port | Server | Needed by |
+|------|--------|-----------|
+| `Sign.Port` (53312) | Sign | Every client |
+| `Entrance.Port` (53310) | Entrance | Every client |
+| Each channel `Port` in `Entrance.Entries` (54001–54008 by default) | Channel | Every client |
+| `API.Port` (8080) | API | mhf-outpost, registration, screenshots |
+
+The channel ports are whichever ones your `Entrance.Entries` worlds declare — there is no separate "channel range" setting. The examples below assume the default 54001–54008.
 
 ### Linux (ufw)
 
 ```bash
-sudo ufw allow 53312/tcp    # Sign server
-sudo ufw allow 53310/tcp    # Entrance server
-sudo ufw allow 54001:54010/tcp  # Channel servers
+sudo ufw allow 53312/tcp        # Sign server
+sudo ufw allow 53310/tcp        # Entrance server
+sudo ufw allow 54001:54008/tcp  # Channel servers
+sudo ufw allow 8080/tcp         # API (launchers, screenshots)
 ```
 
 ### Linux (iptables)
@@ -396,7 +418,8 @@ sudo ufw allow 54001:54010/tcp  # Channel servers
 ```bash
 sudo iptables -A INPUT -p tcp --dport 53312 -j ACCEPT
 sudo iptables -A INPUT -p tcp --dport 53310 -j ACCEPT
-sudo iptables -A INPUT -p tcp --dport 54001:54010 -j ACCEPT
+sudo iptables -A INPUT -m multiport --dports 54001:54008 -j ACCEPT
+sudo iptables -A INPUT -p tcp --dport 8080 -j ACCEPT
 ```
 
 ### Windows PowerShell
@@ -404,7 +427,8 @@ sudo iptables -A INPUT -p tcp --dport 54001:54010 -j ACCEPT
 ```powershell
 New-NetFirewallRule -DisplayName "Erupe Sign" -Direction Inbound -Protocol TCP -LocalPort 53312 -Action Allow
 New-NetFirewallRule -DisplayName "Erupe Entrance" -Direction Inbound -Protocol TCP -LocalPort 53310 -Action Allow
-New-NetFirewallRule -DisplayName "Erupe Channels" -Direction Inbound -Protocol TCP -LocalPort 54001-54010 -Action Allow
+New-NetFirewallRule -DisplayName "Erupe Channels" -Direction Inbound -Protocol TCP -LocalPort 54001-54008 -Action Allow
+New-NetFirewallRule -DisplayName "Erupe API" -Direction Inbound -Protocol TCP -LocalPort 8080 -Action Allow
 ```
 
 ## Monitoring
@@ -415,9 +439,15 @@ Quick one-liners to check server health:
 # Check if all servers are listening
 ss -tlnp | grep -E '(53312|53310|54001)'
 
-# Count established connections per channel port
-netstat -an | grep ESTABLISHED | grep -c 54001
+# Players online, straight from the API (no operator token needed for /health)
+curl -s http://localhost:8080/health
+curl -s http://localhost:8080/v2/server/status
 
-# Watch connections in real time (refreshes every second)
+# Operators: who is connected right now
+curl -s -H "Authorization: Bearer $TOKEN" http://localhost:8080/v2/admin/players | jq
+
+# Watch established connections on the channel ports (refreshes every second)
 watch -n 1 'ss -tn state established | grep -E "54[0-9]{3}" | wc -l'
 ```
+
+Erupe logs to stdout only: collect it with your process manager (journald, Docker's logging driver, a redirected file behind `logrotate`) and ship that. The mhf-outpost launcher uses `GET /health` as a liveness probe.

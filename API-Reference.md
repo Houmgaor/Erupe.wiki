@@ -1,0 +1,147 @@
+# API Reference
+
+Erupe runs an optional HTTP API (default port 8080, `API.Enabled`). It serves launchers, the web registration flow, the save transfer endpoints and the operator console. The full machine-readable contract is [`docs/openapi.yaml`](https://github.com/Houmgaor/Erupe/blob/develop/docs/openapi.yaml); this page is the map, with the access rules that matter day to day.
+
+## Authentication
+
+There is no JWT. `POST /v2/login` (or the legacy `POST /login`) returns a session token that is a row in `sign_sessions`; send it on every authenticated call:
+
+```
+Authorization: Bearer <token>
+```
+
+A missing or unknown token answers `401 unauthorized` everywhere. Errors always use the same envelope:
+
+```json
+{ "error": "machine_readable_code", "message": "Human readable text" }
+```
+
+Operator calls (`/v2/admin`) add one requirement: the account must have `users.op = true`, otherwise `403 forbidden`. Nothing in the API grants that first flag; see [Server Operations](Server-Operations#config-editor-admin).
+
+## Public endpoints
+
+No token needed.
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| POST | `/v2/login` | Authenticate; returns token, characters, courses, patch server |
+| POST | `/v2/register` | Create an account |
+| GET | `/v2/launcher` | Banners, messages and links for launcher UIs (`API.Banners`…) |
+| GET | `/v2/version` | Server version and `ClientMode` |
+| GET | `/v2/health` | Liveness; pings the database, `503` when it is unreachable |
+| GET | `/v2/server/status` | MezFes schedule, featured weapon, active Festa/Diva |
+| GET | `/v2/server/info` | `clientMode`, normalized `manifestId` (e.g. `g101`), name and version |
+| GET | `/` | Landing page, when `API.LandingPage.Enabled` |
+| GET | `/dashboard`, `/api/dashboard/stats` | Read-only server statistics |
+
+### `POST /v2/login`
+
+Request `{"username": "…", "password": "…"}`; `400 invalid_username` or `400 invalid_password` otherwise. Response (`AuthData`):
+
+| Field | Meaning |
+|-------|---------|
+| `user.token`, `user.tokenId`, `user.rights` | Session token (the Bearer token), its ID, course bitfield |
+| `currentTs`, `expiryTs`, `entranceCount` | Clock and return expiry sent to the client |
+| `characters` | The account's characters (`id`, `name`, `hr`, `gr`, …) |
+| `courses`, `mezFes`, `patchServer`, `notices` | Launcher-side decorations |
+
+## Character endpoints
+
+Bearer token required. Every character call is scoped to the caller's account; a character that belongs to somebody else answers exactly like one that does not exist (`404`).
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| POST | `/v2/characters` | Create a character (reuses an unfinished one; 16 per account) |
+| POST | `/v2/characters/{id}/delete`, DELETE `/v2/characters/{id}` | Delete a character |
+| GET | `/v2/characters/{id}/export` | Download the save, see [Transferring a Character](Server-Operations#transferring-a-character-to-another-server) |
+| POST | `/v2/characters/{id}/import-token` | Issue a one-time import token |
+| POST | `/v2/characters/{id}/import` | Import a save with that token |
+
+### Save transfer
+
+`GET …/export` returns `{ "manifest": {...}, "character": {...} }`. The manifest names `format` (`erupe-save-export/1`), `clientMode`, `serverVersion`, `characterId` and `name`; the character object is the database row with `bytea` columns as base64. It requires `SavedataExport.Enabled` and is refused with:
+
+| Status | Code | Cause |
+|--------|------|-------|
+| 404 | `not_found` | Unknown character, someone else's, or export disabled (`export_disabled`) |
+| 409 | `character_incomplete` | The character is still being created |
+| 409 | `integrity_check_failed` | The stored save fails its checksum |
+| 409 | `import_pending` | An import token is pending for this character |
+| 429 | `rate_limited` | More than `SavedataExport.MaxExportsPerHr` in an hour; `Retry-After` in seconds |
+
+`POST …/import-token` returns `{ "import_token": "…", "expires_at": "…" }` (`201`), replacing any token already pending, subject to `MaxTokensPerHr`. `POST …/import` takes that token with the exported `character` object: the blob must match its `savedata_hash` (`400 integrity_check_failed` otherwise), and a token that is invalid, expired or from another account answers `403 import_denied`. The token is consumed on success.
+
+## Operator endpoints (`/v2/admin`)
+
+Bearer token **and** `users.op`. Every mutation is logged with the operator's user ID.
+
+### Accounts
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/v2/admin/users?q=&limit=` | Search accounts |
+| GET | `/v2/admin/users/{id}` | Account detail with characters |
+| PATCH | `/v2/admin/users/{id}` | `{"op": bool}` and/or `{"rights": n}`; you cannot drop your own op |
+| POST | `/v2/admin/users/{id}/password` | `{"password": "…"}` |
+| POST | `/v2/admin/users/{id}/ban` | Optional `{"expires": "<RFC 3339>"}`, permanent otherwise |
+| DELETE | `/v2/admin/users/{id}/ban` | Unban |
+
+### Notices and distributions
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET / POST | `/v2/admin/notices` | Login notices after the static `LoginNotices`; `{"body", "expires"?}` |
+| DELETE | `/v2/admin/notices/{id}` | Remove a notice |
+| GET / POST | `/v2/admin/distributions` | Gift-box distributions; `POST` adds `items: [{itemType, itemId, quantity}]` |
+| GET / DELETE | `/v2/admin/distributions/{id}` | Detail with items / delete |
+
+### Events, content, config
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/v2/admin/events` | Rows of the `events` table |
+| PUT | `/v2/admin/events/{type}` | Start or restart at `{"startTime"}` (default now); `type` is `festa`, `diva`, `vs` or `mezfes` |
+| DELETE | `/v2/admin/events/{type}` | Stop (remove the rows) |
+| POST | `/v2/admin/content/reload` | Re-apply [content files](Database-Setup#content-files) without a restart |
+| GET / PATCH | `/v2/admin/config` | Read or change `config.json` ([config editor](Server-Operations#config-editor-admin)) |
+
+### Live game state
+
+These read the channel servers in memory. They answer `503 unavailable` when the API runs without them (for example in a separate process).
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/v2/admin/players` | `{"players": [...]}`: `charId`, `name`, `stageId`, `channelId`, `channelPort`, `playtime` |
+| GET | `/v2/admin/raviente` | `{"channels": [...]}`: siege state per channel (`players`, `started`, `multiplier`, …) |
+| PUT / POST | `/v2/admin/raviente/start` | Start a siege on `?channel=<port>` or `{"channel": n}`, default the channel with the most sign-ups |
+| DELETE / POST | `/v2/admin/raviente/stop` | Reset a siege; `force` is required while players are signed up |
+
+Start answers `404 channel_not_found` for an unknown port and `409` when nobody signed up or the siege already runs; stop answers `409` while players are up unless forced.
+
+## Other endpoints
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| POST | `/api/ss/bbs/upload.php` | Screenshot upload from the game (`Screenshots.Enabled`) |
+| GET | `/api/ss/bbs/{id}` | Serve a stored screenshot |
+| GET | `/mhf_file.php`, `/mhfdat/{kind}/{path}` | Client patch tree, only when `API.PatchTree.Enabled`; see [Client Distribution](Client-Distribution#hosting-the-patch-tree) |
+
+## Legacy paths
+
+The original launcher-era paths are still served and behave like their `/v2` counterparts: `GET /launcher`, `POST /login`, `POST /register`, `POST /character/create`, `POST /character/delete`, `POST /character/export`. New integrations should use `/v2`.
+
+## Examples
+
+```bash
+# Log in and list players from the operator API
+TOKEN=$(curl -s -X POST http://localhost:8080/v2/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"…"}' | jq -r .user.token)
+
+curl -s -H "Authorization: Bearer $TOKEN" http://localhost:8080/v2/admin/players | jq
+
+# Restart Diva Defense tonight at midnight JST
+curl -s -X PUT http://localhost:8080/v2/admin/events/diva \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"startTime":"2026-09-19T15:00:00Z"}'
+```

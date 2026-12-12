@@ -70,9 +70,10 @@ The schema is applied automatically on first start, the same way as a native ins
 
 ### Setup & Operations
 - **[Database Setup](Database-Setup)** — schema management, table reference, bundled demo data, common admin SQL
-- **[Server Operations](Server-Operations)** — quest/scenario files, save system, REST API, Discord bot, Docker
+- **[Server Operations](Server-Operations)** — quest/scenario files, save system, operator API, Discord bot, Docker, firewall
+- **[API Reference](API-Reference)** — every HTTP endpoint, authentication, and the access rules (save transfer, admin, live game state)
 - **[Client Distribution](Client-Distribution)** — what to host so players can connect: mhf-outpost vs original launcher, patch tree (game-file sync), launcher page, ports
-- **[Erupe Configuration](Erupe-Configuration)** — full config.json reference (general, debug, gameplay, worlds, courses)
+- **[Erupe Configuration](Erupe-Configuration)** — full config.json reference (general, database, servers, debug, gameplay, worlds, courses, screenshots, capture)
 - **[Commands](Commands)** — in-game chat commands (general, admin, Raviente)
 - **[Player Commands](Player-Commands)** — player-friendly command reference with usage examples
 
