@@ -153,6 +153,85 @@ The REST API (default port 8080) used by mhf-outpost, web sign-up pages and save
 | LandingPage.Title   | Landing page title                                                                                   |         |         |
 | LandingPage.Content | Landing page body, raw HTML allowed                                                                  |         |         |
 
+### `Database` Configuration
+
+PostgreSQL connection. Erupe refuses to start if it cannot reach the database with these settings.
+
+| Config Item | Description | Default |
+|-------------|-------------|---------|
+| Host        | Database hostname or IP | `localhost` |
+| Port        | Database port | 5432 |
+| User        | Database role Erupe connects as | `postgres` |
+| Password    | Password of that role. **No default**: set it, or leave it empty for trust authentication on a local socket | (empty) |
+| Database    | Database name; it must already exist, see [Database Setup](Database-Setup) | `erupe` |
+
+### `Sign` and `Channel` Configuration
+
+| Config Item | Description | Default |
+|-------------|-------------|---------|
+| Sign.Enabled | Start the sign server (authentication, session creation) | true |
+| Sign.Port | Sign server port; clients must be able to reach it | 53312 |
+| Channel.Enabled | Start the channel servers (gameplay). Ports are the channel ports in `Entrance.Entries`, not an option of their own | true |
+
+Turning one off is only useful when a second process handles that role on the same machine; clients need all three.
+
+### `Entrance` Configuration
+
+The entrance server hands clients the server list and the player's character list.
+
+| Config Item | Description | Default |
+|-------------|-------------|---------|
+| Entrance.Enabled | Start the entrance server | true |
+| Entrance.Port | Entrance server port | 53310 |
+| Entrance.Entries | Array of `World` entries: the rows players see in the server list, each with its own channel servers | Newbie, Normal, Cities, Tavern, Return, MezFes (port 54001–54008) |
+
+A `World` entry (`Entrance.Entries[n]`) has:
+
+| Field | Description | Default |
+|-------|-------------|---------|
+| IP | Address clients connect to. Empty = `Host` | (empty) |
+| Type | Server type, see [World Entries](#world-entries-configuration). `MezFes` (6) worlds are hidden on `ClientMode` Z1 and below, `Return` (5) on G6 and below | 1 |
+| Season | Field kept for compatibility; the wire value may be ignored by clients, which judge activity from the reported player count | 0 |
+| Recommended | Quest availability, see [Recommended](#recommended). Only sent to G1 and later clients | 0 |
+| Name | Server name shown to players (Shift-JIS/UTF-8 depending on client) | |
+| Description | Server description | |
+| AllowedClientFlags | Client platforms allowed to join, see [AllowedClientFlags](#allowedclientflags) | 0 |
+| Channels | Array of `{Port, MaxPlayers, Enabled}`: each channel server listens on `Port` and accepts `MaxPlayers` players; `Enabled` omitted means enabled | |
+
+Adding a channel is just adding an entry to a world's `Channels` with a free port opened in the firewall — see [Server Operations](Server-Operations#firewall-configuration).
+
+### `Screenshots` Configuration
+
+The in-game screenshot BBS: the client uploads to `POST /api/ss/bbs/upload.php` and the image is served from `GET /api/ss/bbs/{id}`.
+
+| Config Item | Description | Default |
+|-------------|-------------|---------|
+| Enabled | Accept screenshot uploads | true |
+| Host | Host the client uploads to (the API host seen by players) | `127.0.0.1` |
+| Port | Port the client uploads to (normally the API port) | 8080 |
+| OutputDir | Folder screenshots are written to | `screenshots` |
+| UploadQuality | JPEG quality of stored screenshots, 1–100 | 100 |
+
+### `Capture` Configuration
+
+Records the raw packet stream to `.mhfr` files for replay and analysis with `cmd/replay`. Off by default.
+
+| Config Item | Description | Default |
+|-------------|-------------|---------|
+| Enabled | Record traffic to `.mhfr` files | false |
+| OutputDir | Folder capture files are written to | `captures` |
+| ExcludeOpcodes | Opcodes to leave out of captures (pings, positions, …) | [] |
+| CaptureSign / CaptureEntrance / CaptureChannel | Record each server's sessions | true |
+
+### `BinSync` Configuration
+
+Lets the setup wizard and `cmd/binsync` download quest, scenario, Hunting Road and content data from a remote manifest instead of copying files by hand; see the [binsync format](https://github.com/Houmgaor/Erupe/blob/develop/docs/binsync-format.md).
+
+| Config Item | Description | Default |
+|-------------|-------------|---------|
+| Enabled | Offer the sync step and allow `binsync` to run | false |
+| ManifestURL | HTTP(S) URL of the remote `manifest.json` | |
+
 ### Logging
 Erupe has no logging configuration: it logs to stdout with a development-format zap logger (human-readable, one line per event). To write logs to a file and rotate them, redirect stdout, e.g. with systemd (`StandardOutput=append:/var/log/erupe/erupe.log`), Docker's `--log-driver`, or `erupe-ce >> erupe.log 2>&1` behind `logrotate`.
 
@@ -220,6 +299,8 @@ See [Enumerations](Enumerations#course-types) for the full course type list.
 
 Courses are stored as a bitfield in `users.rights`. Players toggle available courses with the [`!course` command](Player-Commands#course).
 
+There are two settings involved: the `Courses` array in `config.json` lists which courses the `!course` command may toggle, and `DefaultCourses` lists the IDs every account always has, added to whatever is in `users.rights`. When an account loads, Erupe rebuilds the active course set from `rights` plus `DefaultCourses`, drops any course whose bit is not set, and adds a few derived courses the client expects (25 when NetCafe is active, 30 when N or NetCafe is active, 31 when Hiden is active). `!course` flips the bit in `users.rights` on the spot.
+
 #### Bitfield Encoding
 
 The bit position equals the course ID (`value = 2^ID`), matching [Enumerations](Enumerations#course-types).
@@ -246,13 +327,17 @@ Add values together for combinations. Example: HunterLife + Extra + NetCafe = 4 
 
 #### Manual Database Override
 
-```sql
--- Enable core gameplay courses (Trial + HunterLife + Extra + Premium + Assist)
-UPDATE users SET rights = 334 WHERE username = 'player';
+`users.rights` is the source of truth: write the sum of the bits you want, and add `DefaultCourses` on top (those are always available, bits or not).
 
--- Enable only HunterLife + Extra + NetCafe
+```sql
+-- Trial + HunterLife + Extra + ExtraB + Mobile + Premium + Pallone (128+64+32+16+8+4+2 = 254)
+UPDATE users SET rights = 254 WHERE username = 'player';
+
+-- HunterLife + Extra + NetCafe (4 + 8 + 67108864)
 UPDATE users SET rights = 67108876 WHERE username = 'player';
 ```
+
+The default `rights` for a new account is 12 (HunterLife + Extra). A few values are derived at load and should not be stored: 25, 30 and 31 are added by Erupe itself (see above), and 20–24 are internal flags, not subscriptions.
 
 #### Example Configs
 
