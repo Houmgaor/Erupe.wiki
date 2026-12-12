@@ -76,9 +76,11 @@ The schema is applied automatically on first start, the same way as a native ins
 - **[Erupe Configuration](Erupe-Configuration)** — full config.json reference (general, database, servers, debug, gameplay, worlds, courses, screenshots, capture)
 - **[Commands](Commands)** — in-game chat commands (general, admin, Raviente)
 - **[Player Commands](Player-Commands)** — player-friendly command reference with usage examples
+- **[Operator Tools](Operator-Tools)** — `erupe-cli`, `binsync`, `saveutil`, `patchtree`, `questconv`
 
 ### Development
 - **[Contributing](Contributing)** — adding packet handlers, debugging, testing, CI
+- **[Developer Tooling](Developer-Tooling)** — `protbot` protocol client, packet capture, `replay`, `positiontap`
 
 ### Reference
 - **[Enumerations](Enumerations)** — distribution types, item types, course types, quest types and flags

@@ -214,7 +214,7 @@ The in-game screenshot BBS: the client uploads to `POST /api/ss/bbs/upload.php` 
 
 ### `Capture` Configuration
 
-Records the raw packet stream to `.mhfr` files for replay and analysis with `cmd/replay`. Off by default.
+Records the raw packet stream to `.mhfr` files for replay and analysis with `cmd/replay` (see [Developer Tooling](Developer-Tooling#packet-capture)). Off by default.
 
 | Config Item | Description | Default |
 |-------------|-------------|---------|
