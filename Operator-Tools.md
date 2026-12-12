@@ -35,6 +35,12 @@ erupe-cli notice add --body "Maintenance at 18:00"
 erupe-cli distribution add --items 123:1,456:2
 erupe-cli event start festa
 erupe-cli content reload
+
+erupe-cli kick 42 --reason "stuck in a wall"   # disconnect, not a ban
+erupe-cli reload-stage hs_l0u1                  # fix an invisible player
+erupe-cli course 7 --name NBoost                # or --off
+erupe-cli keyquest 42 --kqf <32 hex>            # disabled unless SessionActions.AllowKeyQuest
+erupe-cli teleport 42 --stage hs_l0u1           # disabled unless SessionActions.AllowTeleport
 erupe-cli audit --limit 20
 erupe-cli help
 ```
@@ -80,6 +86,12 @@ Two rules apply on top of scopes:
 
 - **A key never grants more than its owner.** An `admin:` scope still requires `users.op` on the owner's account, so demoting an operator disables their keys without deleting them.
 - **A key can only see and revoke itself.** Another operator's key id answers 404, not 403, so key ids cannot be enumerated.
+
+### Session actions
+
+The live-player commands mirror the in-game ones: `reload-stage` is `!reload` applied to a whole stage, `course` is `!course`, `keyquest` is `!kqf set`, `teleport` is `!tele`. `kick` has no in-game equivalent and is a plain **disconnect**: nothing is written to the database and the player reconnects at once. To keep someone out, use `erupe-cli ban`.
+
+Two of them are off by default, like their in-game twins, because a wrong value desynchronises a save (`AllowKeyQuest`) or moves a player without a load screen (`AllowTeleport`). They also need the `admin:users` scope, so a monitoring key can call `kick` and `reload-stage` but never reach them. See [the admin API](API-Reference#session-actions).
 
 ### Audit trail
 

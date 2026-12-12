@@ -106,6 +106,28 @@ Bearer token **and** `users.op`. Every mutation is written to the audit trail (`
 | DELETE | `/v2/admin/api-keys/{id}` | Revoke; effective on the next request |
 | GET | `/v2/admin/audit?limit=&actor=` | Operator mutations, newest first |
 
+### Session actions
+
+Explicit endpoints, never a generic "run this chat command" call, so each can be scoped and audited on its own.
+
+| Method | Path | Purpose | Extra requirement |
+|--------|------|---------|:---:|
+| POST | `/v2/admin/players/{charID}/kick` | Disconnect a player. **Not a ban:** nothing is persisted, they can reconnect at once. `{"reason"}` is audited only. | — |
+| POST | `/v2/admin/channels/{port}/reload` | Re-send the stage to everyone in it (`{"stageId"}`); the operator form of the in-game reload. `port` 0 = every channel. | — |
+| POST | `/v2/admin/users/{id}/courses` | `{"course": "NBoost", "enabled": true}`. Course **names**, never rights bits; persisted and pushed to the live session. | — |
+| PUT | `/v2/admin/characters/{id}/keyquest` | `{"kqf": "<32 hex>"}`. Changes what the client believes about its progress. | `admin:users` **and** config |
+| POST | `/v2/admin/players/{charID}/teleport` | `{"stageId": "hs_l0u1"}`. The stage must already exist. | `admin:users` **and** config |
+
+The first three accept `read:players`; the last two need `admin:users` **on top**, so a monitoring key can never rewrite progress or move a player. Each of the last two also needs its switch:
+
+| Config | Default | Meaning |
+|--------|:---:|---------|
+| `SessionActions.Enabled` | `true` | Turns the whole family off (403 naming the switch). Not exempt for session tokens. |
+| `SessionActions.AllowKeyQuest` | `false` | Enables the key quest override (G10+ only) |
+| `SessionActions.AllowTeleport` | `false` | Enables teleportation |
+
+Both defaults match the in-game commands, which are off for the same reasons.
+
 Scopes are `admin:users`, `admin:events`, `admin:raviente`, `admin:content` and `read:players`. A route outside a key's scopes answers `403 forbidden`; an unknown scope at creation answers `400 unknown_scope`; an expired or revoked key answers `401` like an unknown one.
 
 ### Events, content, config
