@@ -13,7 +13,7 @@ Erupe/
 │   └── config.go            #   Main Config struct, game version modes (S1–ZZ)
 │
 ├── network/                 # Protocol layer
-│   ├── packetid.go          #   Packet ID enum (~200+ opcodes, `go generate` for stringer)
+│   ├── packetid.go          #   Packet ID enum (400+ opcodes, `go generate` for stringer)
 │   ├── crypt_conn.go        #   Blowfish-encrypted TCP connection
 │   ├── crypt_packet.go      #   Packet framing and checksum
 │   ├── mhfpacket/           #   ~400 packet structs (one file per message type)
@@ -24,14 +24,14 @@ Erupe/
 │
 ├── server/
 │   ├── channelserver/       # Gameplay server (by far the largest)
-│   │   ├── handlers_table.go    # PacketID → handler dispatch (~200 entries)
+│   │   ├── handlers_table.go    # PacketID → handler dispatch (400+ entries)
 │   │   ├── handlers_quest.go    # Quest system
-│   │   ├── handlers_guild.go    # Guild operations (14 tables)
+│   │   ├── handlers_guild.go    # Guild operations
 │   │   ├── handlers_stage.go    # Multiplayer rooms/lobbies
 │   │   ├── handlers_cast_binary.go  # Real-time state relay (position, animation)
 │   │   ├── handlers_mail.go     # In-game mail
 │   │   ├── handlers_shop.go     # Shops and gacha
-│   │   ├── handlers_*.go        # ... ~50 handler files by game system
+│   │   ├── handlers_*.go        # ... ~57 handler files by game system
 │   │   ├── sys_session.go       # Per-connection state (character, stage, send queue)
 │   │   ├── sys_stage.go         # Stage lifecycle, player sync
 │   │   ├── sys_semaphore.go     # Distributed locks (Raviente, guild ops)
@@ -143,8 +143,9 @@ Then implement the handler in the appropriate `handlers_*.go` file. The handler 
 func handleMsgMhfYourPacket(s *Session, p mhfpacket.MHFPacket) {
     pkt := p.(*mhfpacket.MsgMhfYourPacket)
 
-    // Do work (DB queries, state changes, etc.)
-    result, err := s.server.db.Query("SELECT ...")
+    // Do work. Never write SQL in a handler: add a method to the matching
+    // repo_*.go and its interface in repo_interfaces.go, then call it.
+    result, err := s.server.charRepo.GetSomething(ctx, s.charID)
     if err != nil {
         doAckSimpleFail(s, pkt.AckHandle, make([]byte, 4))
         return
@@ -183,7 +184,7 @@ The difference between Simple and Buf is the `IsBufferResponse` flag in the ack 
 
 ### Real Example
 
-`msg_mhf_create_guild.go` → `handlers_guild.go:618` is a clean end-to-end example:
+`msg_mhf_create_guild.go` → `handleMsgMhfCreateGuild` in `handlers_guild.go` is a clean end-to-end example:
 
 1. Packet struct has `AckHandle` and `Name` fields
 2. Parse reads them from the binary frame (Shift-JIS → UTF-8 conversion)
@@ -219,11 +220,10 @@ The server holds shared state across all sessions on the channel:
 |-------|------|---------|
 | `s.server.db` | `*sqlx.DB` | PostgreSQL connection |
 | `s.server.erupeConfig` | `*Config` | Server configuration |
-| `s.server.stages` | `map[string]*Stage` | All active stages |
-| `s.server.Channels` | `[]*Server` | All channel server instances |
+| `s.server.stages` | `StageMap` | All active stages (`sync.Map`-backed) |
 | `s.server.raviente` | `*Raviente` | Raviente raid state |
 
-Key methods: `s.server.BroadcastMHF(packet, ignored)`, `s.server.FindSessionByCharID(id)`.
+Key methods: `s.server.BroadcastMHF(packet, ignored)`, `s.server.FindSessionByCharID(id)`, `s.QueueSendMHF(packet)`. Other channel servers are reached exclusively through `s.server.Registry` (e.g. `FindSessionByCharID`), never by touching their state directly.
 
 ### ByteFrame (`byteframe.NewByteFrame()`)
 
@@ -279,7 +279,7 @@ Set `QuestTools: true` to enable extra quest-related logging (file loading, back
 ## Testing
 
 ```bash
-go test -v ./...                               # All tests
+go test ./...                                  # All tests
 go test -race ./... -timeout=10m               # Race detection (mandatory)
 go test -v ./server/channelserver/...          # One package
 go test -run TestGuildRank ./server/channelserver/...  # One test
@@ -304,11 +304,14 @@ docker compose -f docker/docker-compose.test.yml up -d
 
 ## CI
 
-GitHub Actions runs on push to `main`, `develop`, `fix-*`, `feature-*` branches and on PRs:
+GitHub Actions (`.github/workflows/go.yml`) runs on push to `main`, `develop`, `fix-*`, `feature-*` and on pull requests to `main`/`develop`, but only when a change touches `common/`, `config/`, `network/`, `server/`, `go.mod`, `go.sum`, `main.go` or the workflow itself — a `cmd/`-only change does not trigger it.
 
-1. `go test -v ./...` (10 minute timeout)
-2. `go test -race ./...` (10 minute timeout)
-3. Coverage report → Codecov
-4. Build Linux and Windows binaries
+Three jobs:
 
-Linting uses `golangci-lint`.
+1. **Test** — against a PostgreSQL 15 service, `go test -race -p 1 -coverprofile=coverage.out ./... -timeout=10m`, then a hard failure if total coverage drops below 50%.
+2. **Lint** — `golangci-lint` (v2, `standard` preset).
+3. **Build** — Linux-amd64 and Windows-amd64 artifacts, after test and lint pass.
+
+Separate workflows publish the Docker image to `ghcr.io` on `main` (`docker.yml`) and build release archives on `v*` tags (`release.yml`).
+
+Locally, before opening a pull request: `gofmt -w .` (convention; CI's `standard` preset does not check formatting) and `golangci-lint run ./...` (what CI runs).
