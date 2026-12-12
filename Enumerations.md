@@ -127,12 +127,14 @@ These define the item type you would receive from a Distribution or Event Tent D
 |   Season/Time    | Flag  |
 |------------------|-------|
 | Automatic        | 0     |
-| Breeding/Day     | 9     |
+| Spring/Day       | 9     |
 | Warm/Day         | 10    |
 | Cold/Day         | 12    |
-| Breeding/Night   | 17    |
+| Spring/Night     | 17    |
 | Warm/Night       | 18    |
-| Cold/Night       | 32    |
+| Cold/Night       | 24    |
+
+The flag is a bitfield used by the server's quest loader: b5 Night, b4 Day, b3 Cold, b2 Warm, b1 Spring. `0` is not "automatic" in the bitfield sense — the server then lets the client pick the seasonal file itself. There is no 32 (b6) season flag; older docs listed "Cold/Night = 32", which is off by one bit and should be 24.
 
 ## Mark
 |  Type       | Bitfield |
