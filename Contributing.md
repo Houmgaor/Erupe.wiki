@@ -187,7 +187,7 @@ The difference between Simple and Buf is the `IsBufferResponse` flag in the ack 
 `msg_mhf_create_guild.go` → `handleMsgMhfCreateGuild` in `handlers_guild.go` is a clean end-to-end example:
 
 1. Packet struct has `AckHandle` and `Name` fields
-2. Parse reads them from the binary frame (Shift-JIS → UTF-8 conversion)
+2. Parse reads them from the binary frame (CP932 → UTF-8 conversion; `x/text` calls it ShiftJIS)
 3. Handler calls `CreateGuild(s, pkt.Name)` for DB work
 4. On error: `doAckSimpleFail` with an error code
 5. On success: `doAckSimpleSucceed` with the new guild ID

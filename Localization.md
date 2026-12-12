@@ -1,6 +1,6 @@
 # Localization
 
-Erupe serves content in five languages and lets every player pick their own. This page covers what is translated, how the choice is stored, and the one constraint that shapes everything: **the wire is Shift-JIS**.
+Erupe serves content in five languages and lets every player pick their own. This page covers what is translated, how the choice is stored, and the one constraint that shapes everything: **the wire is Japanese-encoded, and in practice CP932 (Windows-31J)**.
 
 Supported codes, identical everywhere: `en`, `jp`, `fr`, `es`, `zh`.
 
@@ -50,9 +50,20 @@ The same map form is accepted by [content files](Database-Setup#content-files) a
 
 Quest text is compiled per language: a localized quest field is resolved with the player's language when the quest is built, and the decoded quest cache is keyed by `(questID, language)`, so two players on the same quest in different languages each get their own compiled copy. The first player to load a quest pays the compilation; the rest hit the cache.
 
-## The Shift-JIS constraint
+## The encoding constraint
 
-The game client expects **Shift-JIS** on the wire. Everything Erupe sends is converted before serialization, and Shift-JIS cannot represent accented Latin letters. Rather than dropping them, Erupe transliterates:
+The game client expects **CP932** (Windows-31J, also sold as Microsoft's Code Page 932) on the wire. This is the encoding Windows games have used since the 2000s, and it is what the extension characters in Japanese item and monster names need — `①`, `ⅰ`, `髙`, `～` all have CP932 code points and no plain Shift-JIS one:
+
+| Text | CP932 bytes | Plain Shift-JIS |
+|------|-------------|-----------------|
+| `①` | `87 40` | not encodable |
+| `ⅰ` | `EE EF` | not encodable |
+| `髙` | `EE E0` | not encodable |
+| `～` | `81 60` | not encodable |
+
+In code, the distinction is hidden: `golang.org/x/text/encoding/japanese.ShiftJIS` is **CP932 with a different name**. Its own source says so (`ShiftJIS is the Shift JIS encoding, also known as Code Page 932 and Windows-31J`), and encoding `①` through it yields `87 40`. So when the wiki, the code or a packet dump says "Shift-JIS" for MHF traffic, read it as **CP932/Windows-31J**; the two names are used interchangeably here because the repository does. Converting with a strict, non-CP932 Shift-JIS table would silently drop the very characters Japanese names rely on.
+
+Erupe converts every outgoing string before serialization, and CP932 cannot represent accented Latin letters. Rather than dropping them, Erupe transliterates:
 
 | Input | Sent as |
 |-------|---------|
@@ -64,9 +75,9 @@ The game client expects **Shift-JIS** on the wire. Everything Erupe sends is con
 | `ß` | `ss` |
 | `«`, `»` | `"` |
 
-Kana and CJK pass through untouched (they are Shift-JIS's native range). The table covers Latin-1 and Latin Extended-A, so most European text folds cleanly; anything with no ASCII equivalent — emoji, Cyrillic, Greek — is dropped. Practically: French, German and Spanish text is **readable but unaccented** in game; do not expect `Épée` to render with its accents.
+Kana and CJK pass through untouched (they are CP932's native range). The table covers Latin-1 and Latin Extended-A, so most European text folds cleanly; anything with no ASCII equivalent — emoji, Cyrillic, Greek — is dropped. Practically: French, German and Spanish text is **readable but unaccented** in game; do not expect `Épée` to render with its accents.
 
-Shift-JIS also has no single-byte é, so this happens even for UTF-8 text that arrives correctly: the fold is the last step before serialization, not a sign that the source was wrong.
+CP932, like Shift-JIS, has no single-byte é, so this happens even for UTF-8 text that arrives correctly: the fold is the last step before serialization, not a sign that the source was wrong.
 
 ## Setting the language
 
@@ -87,4 +98,4 @@ A new code means five things: a `lang_<code>.go` string table implementing the s
 - [Erupe Configuration](Erupe-Configuration) — `Language`
 - [Commands](Commands) / [Player Commands](Player-Commands#lang) — `!lang`
 - `server/channelserver/localized_string.go` — the resolver and its fallback order
-- `common/stringsupport/` — the Shift-JIS conversion and transliteration table
+- `common/stringsupport/` — the CP932 conversion (`UTF8ToSJIS`, named for the older spelling) and the transliteration table

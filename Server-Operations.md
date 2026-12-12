@@ -18,7 +18,7 @@ game-data/
 
 All three file types support a human-readable `.json` alternative. The server always tries `.bin` first and falls back to `.json` automatically — existing binary files work unchanged.
 
-**Quest** (`game-data/quests/<name>.json`): covers all binary sections — quest text (UTF-8, converted to Shift-JIS on the wire), objectives, monster spawns, reward tables, supply box, stages, map sections, gathering points, and more. Convert an existing `.bin` to JSON with the `questconv` tool (`questconv export --bin-path game-data --out export/`); `docs/quest-file-format.md` has the format reference.
+**Quest** (`game-data/quests/<name>.json`): covers all binary sections — quest text (UTF-8, converted to CP932 on the wire (see [Localization](Localization#the-encoding-constraint))), objectives, monster spawns, reward tables, supply box, stages, map sections, gathering points, and more. Convert an existing `.bin` to JSON with the `questconv` tool (`questconv export --bin-path game-data --out export/`); `docs/quest-file-format.md` has the format reference.
 
 **Scenario** (`game-data/scenarios/<name>.json`): supports sub-header chunks with UTF-8 strings (flags 0x01/0x02), inline episode listings (flag 0x08), and opaque base64 blobs for JKR-compressed chunks (flags 0x10/0x20). See `docs/scenario-format.md` in the Erupe repository for the full format reference.
 
