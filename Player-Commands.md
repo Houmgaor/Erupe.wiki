@@ -39,6 +39,7 @@ Available courses (server-dependent). Names are case-insensitive; aliases shown 
 | 1 | `trial` | `tl` | Trial Course — limited free trial access |
 | 2 | `hunterlife` | `hl` | Hunter Life Course — **base subscription required to play the game** |
 | 3 | `extra` | `extraa`, `ex` | Extra Course — additional storage, extra character slots, My Series sets |
+| 4 | `extrab` | | Extra Course B |
 | 5 | `mobile` | | Mobile Course — mobile-linked features |
 | 6 | `premium` | | Premium Course — Poogie outfits, gallery, cosmetic features |
 | 7 | `pallone` | `extrac` | Pallone Course — Pallone/balloon features |
@@ -50,6 +51,7 @@ Available courses (server-dependent). Names are case-insensitive; aliases shown 
 | 26 | `netcafe` | `cafe`, `official` | NetCafe Course — official Net Cafe boost time and bonus rewards |
 | 27 | `hlrenewing` | `hlr`, `cardhl` | HL Renewing — Hunter Life auto-renewal |
 | 28 | `exrenewing` | `exr`, `cardex` | EX Renewing — Extra Course auto-renewal |
+| 29 | `free` | | Free Course |
 
 Example:
 ```
@@ -67,6 +69,14 @@ Toggle the quest timer display.
 **Usage:** `!timer`
 
 Shows or hides the quest countdown timer during hunts. Your preference is saved to your account.
+
+### !lang
+
+Show or change the language the server answers you in.
+
+**Usage:** `!lang` (show the current one) · `!lang en` (change it)
+
+Supported values: `en`, `jp`, `fr`, `es`, `zh`. The choice is saved to your account and follows you across characters and logins. It governs server messages — chat replies, guild invite mails, cafe and timer broadcasts, and any translated quest or scenario text.
 
 ### !playtime
 
@@ -134,7 +144,7 @@ These commands are disabled by default and require operator permissions (`rights
 |---------|-------------|
 | `!tele <x> <y>` | Teleport to coordinates |
 | `!rights <value>` | Set account permission level |
-| `!kqf get` | View current Key Quest Flag value |
+| `!kqf get` | View current Key Quest Flag value (G10+ only) |
 | `!kqf set <hex>` | Set KQF to specific 16-char hex value (takes effect after switching Land) |
 | `!ban <character_id> [duration]` | Ban a player (optionally with duration) |
 
@@ -149,7 +159,9 @@ These commands are disabled by default and require operator permissions (`rights
 | `mo` | Months |
 | `y` | Years |
 
-Examples: `!ban ABC123 7d` (7-day ban), `!ban ABC123` (permanent).
+The character ID is numeric. Admin commands only work for operator accounts, and `!ban` refuses non-operators even if the operator enabled it.
+
+Examples: `!ban 12345 7d` (7-day ban), `!ban 12345` (permanent). The ID is the numeric character ID.
 
 ---
 
