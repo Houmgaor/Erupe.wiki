@@ -120,9 +120,10 @@ game-data/
         └── road.json      ← a copy of seed/shop_items/road.json, edited
 ```
 
-The directory is `ContentPath` in `config.json`, `game-data/content/` (next
-to the quest data) when unset. It does not have to exist; an install
-without it behaves exactly as before.
+The directory is `ContentPath` in `config.json`; when unset it is `content/`
+inside the resolved data directory (`game-data/content/` for a new install,
+`bin/content/` for an upgrade that still uses a populated `bin/`). It does
+not have to exist; an install without it behaves exactly as before.
 
 ### Starting from a seed
 
@@ -209,7 +210,7 @@ knows their side tables.
 | `cafebonus` | Net Cafe time-based bonuses |
 | `scenario_counter` | Scenario/cutscene unlock tracking |
 
-### Guilds (8 tables)
+### Guilds (9 tables)
 
 | Table | Purpose |
 |-------|---------|
@@ -266,9 +267,9 @@ VALUES (<user_id>, NOW() + INTERVAL '7 days');
 ```
 
 ### Reset Raviente
-```sql
-SELECT ravireset(0);
-```
+Raviente state is held in memory by the channel servers, not in the
+database: use the operator API (`DELETE /v2/admin/raviente/stop`, or
+`POST …/start` to begin a siege) or the `!ravi` commands.
 
 ### Check active sessions
 ```sql
@@ -327,7 +328,8 @@ psql -U postgres -d erupe -c "SELECT pg_size_pretty(pg_database_size('erupe'));"
 | `database "erupe" does not exist` | Database not created | Run `createdb -U postgres erupe` |
 | `permission denied for table` | User lacks privileges | `GRANT ALL ON ALL TABLES IN SCHEMA public TO <user>;` |
 | `Database migration failed: applying NNNN_….sql` | A migration hit an error (usually a manual schema edit that conflicts with it) | Read the SQL error in the log, fix the conflicting object, restart; the migration retries |
-| Server starts but shops/quests are empty | Database was not empty on first start, so seeds were skipped | Load the wanted `server/migrations/seed/*.sql` files with `psql` |
+| Server starts but shops/quests are empty | Database was not empty on first start, so seeds were skipped | Copy the wanted `server/migrations/seed/<table>/*.json` (or the few `.sql` ones) to `game-data/content/<table>/` and reload, or apply them by hand with `psql` |
+| Japanese text shows as `?` in game | The database is not UTF-8 encoded | Recreate the database with `ENCODING 'UTF8'`; Erupe warns about this at startup |
 | Old install: "Detected existing database without schema_version tracking" | Expected once when upgrading from before 9.2 | Nothing to do |
 
 ## Performance Tuning
