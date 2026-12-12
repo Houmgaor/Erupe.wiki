@@ -83,7 +83,8 @@ Bearer token **and** `users.op`. Every mutation is written to the audit trail (`
 |--------|------|---------|
 | GET | `/v2/admin/users?q=&limit=` | Search accounts |
 | GET | `/v2/admin/users/{id}` | Account detail with characters |
-| PATCH | `/v2/admin/users/{id}` | `{"op": bool}` and/or `{"rights": n}`; you cannot drop your own op |
+| PATCH | `/v2/admin/users/{id}` | `{"op": bool}`, `{"rights": n}` and/or `{"language": "fr"}` (empty clears it); you cannot drop your own op |
+| POST | `/v2/admin/mail` | System mail to `{"recipients": [ids]}`, `{"userId": n}` or `{"all": true}`; `subject`/`body` are strings or language maps resolved per recipient |
 | POST | `/v2/admin/users/{id}/password` | `{"password": "…"}` |
 | POST | `/v2/admin/users/{id}/ban` | Optional `{"expires": "<RFC 3339>"}`, permanent otherwise |
 | DELETE | `/v2/admin/users/{id}/ban` | Unban |

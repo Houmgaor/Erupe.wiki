@@ -93,6 +93,26 @@ The live-player commands mirror the in-game ones: `reload-stage` is `!reload` ap
 
 Two of them are off by default, like their in-game twins, because a wrong value desynchronises a save (`AllowKeyQuest`) or moves a player without a load screen (`AllowTeleport`). They also need the `admin:users` scope, so a monitoring key can call `kick` and `reload-stage` but never reach them. See [the admin API](API-Reference#session-actions).
 
+### Mail and language
+
+```bash
+erupe-cli mail --all \
+  --subject '{"en": "Maintenance", "jp": "メンテナンス"}' \
+  --body '{"en": "Back in one hour.", "jp": "1時間後に再開します。"}'
+erupe-cli mail --to 12,34 --subject "Server restart" --body "Tonight at 02:00."
+erupe-cli mail --user 7 --subject "Welcome back" --body "Your save was restored."
+
+erupe-cli lang 42 fr        # the same preference !lang writes
+erupe-cli lang 42 --clear   # back to the server default
+```
+
+- `--to`, `--user` or `--all`: one only. Deleted characters never receive mail.
+- A JSON language map is resolved **per recipient** at send time, from their account's language. A language you did not translate falls back to **English**, not Japanese, unless the player reads Japanese.
+- The subject shows **15 bytes** in the mailbox, about seven Japanese characters. Longer is refused with an explanation rather than silently cut.
+- At most 5,000 recipients per send; a larger broadcast is done in batches. If a send stops partway, the error says how many were sent.
+
+See [Localization](Localization#sending-mail-in-a-players-language) for why the fallback is English and what the wire allows.
+
 ### Shops and event quests
 
 The two operator jobs that used to need a `psql` session now have endpoints and CLI commands.
