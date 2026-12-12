@@ -1,3 +1,5 @@
+> **Scope note:** this is reference data for the client's `mhfsch.bin` (Hard Core / GHC schedule). Erupe does not read `mhfsch.bin`: on the server side, Hard Core and GHC variant selection lives in the quest JSON (`monster_variants`, `map_variant`). The monster IDs below match `common/mhfmon` in the Erupe repository.
+
 To use the below table you will need to read the mhfsch.bin and produce the file in index order. The tables may only align using End of Life bin. 
 ```c
 //------------------------------------------------
