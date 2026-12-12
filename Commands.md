@@ -2,7 +2,7 @@
 
 Commands are typed in the in-game chat. The prefix is configurable in `config.json` (default: `!`). Each command can be enabled/disabled individually in the config.
 
-Operators (users with the appropriate `rights` bitmask) can use disabled commands.
+Operators (accounts whose `users.op` flag is set) can use disabled commands. `op` is a separate boolean column, unrelated to the `rights` bitfield, which holds the subscription courses.
 
 > **Looking for a player-friendly guide?** See [Player Commands](Player-Commands) for usage examples and troubleshooting.
 
@@ -17,6 +17,7 @@ Operators (users with the appropriate `rights` bitmask) can use disabled command
 | `!psn <username>` | Link a PSN ID to your account | Enabled |
 | `!discord` | Generate a token for Discord account linking (use with `/link` in Discord) | Enabled |
 | `!course <name>` | Toggle a subscription course on/off | Enabled |
+| `!lang <en\|jp\|fr\|es\|zh>` | Show or change your language preference (persisted per account; without an argument, shows the current one) | Enabled |
 
 ## Admin Commands
 
@@ -26,7 +27,7 @@ Operators (users with the appropriate `rights` bitmask) can use disabled command
 | `!tele <x> <y>` | Teleport to coordinates | Disabled |
 | `!kqf get` | Show current Key Quest Flag hex value (G10+ only) | Disabled |
 | `!kqf set <hex>` | Set Key Quest Flags (16-char hex, requires Land switch to apply) | Disabled |
-| `!ban <character_id> [duration]` | Ban a user, optionally with duration | Disabled |
+| `!ban <character_id> [duration]` | Ban a user, optionally with duration (operators only, even when enabled) | Disabled |
 
 ### Ban Duration Format
 
@@ -89,6 +90,7 @@ These control the Raviente large-scale raid. Some subcommands require the ZZ cli
 | `playtime` | Read-only display |
 | `psn` | Account linking, low risk |
 | `discord` | Token generation, requires Discord bot |
+| `lang` | User preference only |
 
 ## Configuration
 
@@ -99,7 +101,9 @@ Commands are defined in the `Commands` array in `config.json`. Each entry has th
 | `Name` | string | Command identifier (must match internal name) |
 | `Enabled` | boolean | Whether the command is active for non-operators |
 | `Prefix` | string | Chat text that triggers the command |
+| `Description` | string | Shown next to the command by `!help` |
 
+`rights`, `tele`, `kqf` and `ban` are operator-only regardless of `Enabled`; `Enabled` only controls whether non-operators can also use them (for `ban`, never).
 ### Example: Minimal Safe Config
 
 ```json
@@ -108,7 +112,8 @@ Commands are defined in the `Commands` array in `config.json`. Each entry has th
   { "Name": "reload", "Enabled": true, "Prefix": "reload" },
   { "Name": "ravi", "Enabled": true, "Prefix": "ravi" },
   { "Name": "timer", "Enabled": true, "Prefix": "timer" },
-  { "Name": "playtime", "Enabled": true, "Prefix": "playtime" }
+  { "Name": "playtime", "Enabled": true, "Prefix": "playtime" },
+  { "Name": "lang", "Enabled": true, "Prefix": "lang" }
 ]
 ```
 
@@ -122,6 +127,7 @@ Commands are defined in the `Commands` array in `config.json`. Each entry has th
   { "Name": "course", "Enabled": true, "Prefix": "course" },
   { "Name": "timer", "Enabled": true, "Prefix": "timer" },
   { "Name": "playtime", "Enabled": true, "Prefix": "playtime" },
+  { "Name": "lang", "Enabled": true, "Prefix": "lang" },
   { "Name": "psn", "Enabled": true, "Prefix": "psn" },
   { "Name": "discord", "Enabled": true, "Prefix": "discord" },
   { "Name": "rights", "Enabled": false, "Prefix": "rights" },
@@ -145,6 +151,7 @@ Commands are defined in the `Commands` array in `config.json`. Each entry has th
   { "Name": "ban", "Enabled": true, "Prefix": "ban" },
   { "Name": "timer", "Enabled": true, "Prefix": "timer" },
   { "Name": "playtime", "Enabled": true, "Prefix": "playtime" },
+  { "Name": "lang", "Enabled": true, "Prefix": "lang" },
   { "Name": "psn", "Enabled": true, "Prefix": "psn" },
   { "Name": "discord", "Enabled": true, "Prefix": "discord" }
 ]
