@@ -1,14 +1,45 @@
-# Scenario Types
+# Scenarios
 
-Type | ID
--- | --
-Basic / Beginner Quests | 0
-Veteran Quests | 1
-Other Item Exchanges | 3
-Diva Main Story | 4
-Diva Side Story | 5
-Pallone Item Exchanges | 6
-Diva Item Exchanges | 7
+Story and cutscene scenarios. This page documents how Erupe finds and serves them, then lists the retail catalogue by category.
+
+> **Provenance:** the server only knows categories **0, 1, 3, 6 and 7**. Categories 4 and 5 in the table below are client-side reference and never appear in the Erupe sources. IDs and dates are retail data, not verifiable against this repository.
+
+## How a scenario is found
+
+When the client asks for a scenario, Erupe builds the file name from the request's identifiers:
+
+`<BinPath>/scenarios/<CategoryID>_0_0_0_S<MainID>_T<Flags>_C<ChapterID>`
+
+It tries `.bin` first, then `.json`. Both work: `.bin` is what the retail client ships, `.json` is the human-editable form (see [JSON format](#json-format)).
+
+## Which scenarios the client offers
+
+The in-game list is **not** built from the files on disk: it comes from the `scenario_counter` table (`scenario_id`, `category_id`). Erupe answers `MsgMhfInfoScenarioCounter` with those rows, and **trims the list to 128 entries**. A scenario file that is not listed there is never offered; a listed one whose file is missing will fail when selected.
+
+The "item exchange" flag the client shows is not stored: Erupe derives it from the category, marking 3, 6 and 7 as exchanges and everything else as not.
+
+`scenario_counter` can be maintained as a [content file](Database-Setup#content-files), which avoids SQL:
+
+```bash
+mkdir -p game-data/content/scenario_counter
+# one JSON file per scope, rows keyed by scenario id
+```
+
+## JSON format
+
+Scenarios convert losslessly to JSON and back, keeping the sub-header chunks, UTF‑8 strings (flags 0x01/0x02), inline episode listings (0x08) and JKR-compressed chunks as opaque base64 blobs (0x10/0x20). Format reference: [`docs/scenario-format.md`](https://github.com/Houmgaor/Erupe/blob/develop/docs/scenario-format.md).
+
+## Scenario Types
+
+| Type | ID | Item exchange |
+|------|:--:|:--:|
+| Basic / Beginner Quests | 0 | |
+| Veteran Quests | 1 | |
+| Other Item Exchanges | 3 | yes |
+| Diva Main Story | 4 | *client only* |
+| Diva Side Story | 5 | *client only* |
+| Pallone Item Exchanges | 6 | yes |
+| Diva Item Exchanges | 7 | yes |
 
 # Basic/Beginner Quests
 Title                         | Start      | End        | Scenario ID

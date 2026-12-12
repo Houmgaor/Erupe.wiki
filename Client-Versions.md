@@ -1,5 +1,30 @@
 
-# Monster Hunter Frontier Online
+# Client Versions
+
+Every retail version, with the `ClientMode` string Erupe uses for it. `ClientMode` is the single switch that tells the server how to speak to the client; pick the one matching the game build your players connect with.
+
+## What `ClientMode` changes
+
+| Behaviour | Applies to |
+|-----------|-----------|
+| Save data layout (offsets in the `savedata` blob) | Every mode — a save only ports between servers of the **same** `ClientMode` |
+| Quest body, fill and tune-length layout | `G10.1` and below differ; `Z1` and below differ again |
+| Automatic quest backporting (`DebugOptions.AutoQuestBackport`) | `Z1` and below |
+| `MSG_MHF_*` season/time flag handling and quest retuning | Version-dependent; see [Enumerations](Enumerations#quest-flags) |
+| MezFes worlds (`Type: 6`) hidden | `Z1` and below |
+| Return worlds (`Type: 5`) hidden | `G6` and below |
+| `Recommended` value sent in the world list | `G1` and later only |
+| Name/description encoding in the world list | `G1`–`G5` use a different layout |
+| Raviente sedation/resurrection commands (`!ravi`) | `ZZ` only |
+
+`ClientMode` is upper-cased on load, and every mode from `G10.1` down is stored with a **` (Debug only)`** suffix — that suffix is what `GET /v2/server/info` and the logs show, so it is expected, not an error. An **unknown value silently falls back to `ZZ`**; check the startup log if a server answers as ZZ when you configured something else.
+
+## Version tables
+
+Only the **ClientMode ID** column is valid in `config.json`. Some rows are sub-versions that share an ID with their parent: every Z1.x is `Z1`, every Z2.x is `Z2`, every Z3.x is `ZZ`. Those dotted forms (`Z1.1`, `Z2.3`) are not valid `ClientMode` values and fall back to `ZZ`; dotted modes that *are* valid are listed explicitly in the ID column, such as `G3.1` or `G10.1`.
+
+
+
 | Version    | ClientMode ID | Date       | Platform | Clients Available |
 |------------|---------------|------------|----------|-------------------|
 | Season 1.0 | S1.0          | 05/07/2007 | PC       |                   |
@@ -18,7 +43,7 @@
 | Season 9.0 | S9.0          | 29/09/2010 | PC, X360 |                   |
 | Season 10  | S10           | 26/01/2011 | PC, X360 |                   |
 
-# Monster Hunter Frontier Forward
+## Monster Hunter Frontier Forward
 | Version   | ClientMode ID | Date       | Platform | Clients Available | Notes        |
 |-----------|---------------|------------|----------|-------------------|--------------|
 | Forward.1 | FW.1          | 20/04/2011 | PC, X360 |                   | Goocoo added |
@@ -27,7 +52,7 @@
 | Forward.4 | FW.4          | 23/05/2012 | PC, X360 | PC                |              |
 | Forward.5 | FW.5          | 17/10/2012 | PC, X360 | PC                |              |
 
-# Monster Hunter Frontier G
+## Monster Hunter Frontier G
 | Version | ClientMode ID | Date       | Platform                 | Clients Available | Notes                                                                            |
 |---------|---------------|------------|--------------------------|-------------------|----------------------------------------------------------------------------------|
 | G1      | G1            | 17/04/2013 | PC, X360                 | PC                |                                                                                  |
@@ -49,7 +74,7 @@
 | G10     | G10           | 21/04/2016 | PC, X360, PS3, WIIU, PSV | WIIU, PSV         | Switch Axe F added, HR1-999 compressed to HR 1-7, SR removed, Return Guild added |
 | G10.1   | G10.1         | 13/07/2016 | PC, X360, PS3, WIIU, PSV | PC, WIIU, PSV     | Diva Defense (Prayer Week) event added                                           |
 
-# Monster Hunter Frontier Z
+## Monster Hunter Frontier Z
 | Version | ClientMode ID | Date       | Platform                      | Clients Available | Notes                                         |
 |---------|---------------|------------|-------------------------------|-------------------|-----------------------------------------------|
 | Z1      | Z1            | 19/11/2016 | PC, X360, PS3, WIIU, PSV, PS4 | PC, WIIU, PSV     | Diva Defense (Interception/Reward) Week added |

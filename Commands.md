@@ -46,15 +46,15 @@ Example: `!ban 12345 30d` bans character 12345 for 30 days. Omitting the duratio
 
 ## Raviente Commands
 
-These control the Raviente large-scale raid. Some subcommands require the ZZ client.
+These control the Raviente large-scale raid. Sedation and resurrection support require the ZZ client (`ClientMode` ZZ); shorter aliases are accepted.
 
-| Command | Description |
-|---------|-------------|
-| `!ravi start` | Start Great Slaying event |
-| `!ravi cm` | Check current damage multiplier |
-| `!ravi ss` | Send sedation support (ZZ only) |
-| `!ravi sr` | Send resurrection support (ZZ only) |
-| `!ravi rs` | Request sedation support (ZZ only) |
+| Command | Aliases | Description |
+|---------|---------|-------------|
+| `!ravi start` | | Start the Great Slaying event |
+| `!ravi cm` | `check`, `checkmultiplier`, `multiplier` | Show the current damage multiplier |
+| `!ravi ss` | `sendsed` | Send sedation support (ZZ only) |
+| `!ravi sr` | `sendres`, `resurrection` | Send resurrection support (ZZ only) |
+| `!ravi rs` | `reqsed` | Request sedation support (ZZ only) |
 
 ## Special Chat
 

@@ -112,17 +112,17 @@ Generate a Discord account linking token.
 
 ## Raviente Siege Commands
 
-These commands are used during the Great Slaying (Raviente) siege event.
+These commands are used during the Great Slaying (Raviente) siege event. **Sedation and resurrection subcommands need a ZZ client**; starting the siege is operator-only in practice.
 
 | Command | Description |
 |---------|-------------|
 | `!ravi start` | Start the Great Slaying event |
 | `!ravi cm` | Check current damage multiplier |
-| `!ravi sr` | Send resurrection support |
-| `!ravi ss` | Send sedation support |
-| `!ravi rs` | Request sedation support from others |
+| `!ravi sr` | Send resurrection support (ZZ only) |
+| `!ravi ss` | Send sedation support (ZZ only) |
+| `!ravi rs` | Request sedation support from others (ZZ only) |
 
-Commands only work while participating in a Raviente siege.
+Commands only work while participating in a Raviente siege. The full subcommand list, including aliases such as `checkmultiplier` and `sendsed`, is in [Commands](Commands#raviente-commands).
 
 ---
 
@@ -138,30 +138,17 @@ This is not a `!` command — just type `@dice` in regular chat.
 
 ## Admin Commands
 
-These commands are disabled by default and require operator permissions (`rights` bitmask). Server administrators may enable some for staff use.
+These commands require an **operator account** (the `users.op` flag), not a rights level. They are disabled by default; an operator can enable `tele`, `rights` and `kqf` for non-operators, but `ban` stays operator-only whichever way it is configured.
 
 | Command | Description |
 |---------|-------------|
 | `!tele <x> <y>` | Teleport to coordinates |
-| `!rights <value>` | Set account permission level |
-| `!kqf get` | View current Key Quest Flag value (G10+ only) |
-| `!kqf set <hex>` | Set KQF to specific 16-char hex value (takes effect after switching Land) |
-| `!ban <character_id> [duration]` | Ban a player (optionally with duration) |
+| `!rights <value>` | Overwrite the rights bitfield on your account |
+| `!kqf get` | View the current Key Quest Flag (G10+ only) |
+| `!kqf set <hex>` | Set the KQF (16-char hex, applies after switching Land) |
+| `!ban <character_id> [duration]` | Ban a character, optionally for a duration |
 
-### Ban Duration Format
-
-| Unit | Meaning |
-|------|---------|
-| `s` | Seconds |
-| `m` | Minutes |
-| `h` | Hours |
-| `d` | Days |
-| `mo` | Months |
-| `y` | Years |
-
-The character ID is numeric. Admin commands only work for operator accounts, and `!ban` refuses non-operators even if the operator enabled it.
-
-Examples: `!ban 12345 7d` (7-day ban), `!ban 12345` (permanent). The ID is the numeric character ID.
+Examples: `!ban 12345 7d` (7-day ban), `!ban 12345` (permanent). The character ID is numeric. The duration format and the full configuration rules are in [Commands](Commands#ban-duration-format).
 
 ---
 

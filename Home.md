@@ -77,6 +77,7 @@ The schema is applied automatically on first start, the same way as a native ins
 - **[Commands](Commands)** — in-game chat commands (general, admin, Raviente)
 - **[Player Commands](Player-Commands)** — player-friendly command reference with usage examples
 - **[Operator Tools](Operator-Tools)** — `erupe-cli`, `binsync`, `saveutil`, `patchtree`, `questconv`
+- **[Events](Events)** — MezFes, Diva Defense, Festa, Tournament, Tower, Conquest War: what works and how to restart them
 
 ### Development
 - **[Contributing](Contributing)** — adding packet handlers, debugging, testing, CI
