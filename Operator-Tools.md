@@ -24,10 +24,22 @@ erupe-cli players                           # who is connected, and where
 erupe-cli ravi status                       # Raviente state per channel
 erupe-cli ravi start [--channel 54001]      # omit --channel to pick the busiest
 erupe-cli ravi stop [--channel 54001] [--force]
+
+erupe-cli users --q rathalos                 # find an account
+erupe-cli op 42 on                           # grant operator rights
+erupe-cli rights 42 254                      # set the in-game rights mask
+erupe-cli ban 42 [--expires 2027-01-01T00:00:00Z]
+erupe-cli unban 42
+
+erupe-cli notice add --body "Maintenance at 18:00"
+erupe-cli distribution add --items 123:1,456:2
+erupe-cli event start festa
+erupe-cli content reload
+erupe-cli audit --limit 20
 erupe-cli help
 ```
 
-Global flags: `--server URL`, `--token TOKEN`, `--json` (machine-readable output). Settings are resolved in this order:
+Global flags: `--server URL`, `--token TOKEN`, `--json` (machine-readable output). They may follow positional arguments (`erupe-cli op 42 on --server URL`). Settings are resolved in this order:
 
 | Setting | Order of precedence |
 |---------|---------------------|
@@ -38,6 +50,48 @@ Global flags: `--server URL`, `--token TOKEN`, `--json` (machine-readable output
 `login` saves the token to `$ERUPE_CLI_CONFIG`, else `erupe/cli.json` inside the OS user config directory (`$XDG_CONFIG_HOME`, or `~/.config` by default; `erupe-cli.json` in the working directory if that cannot be determined). The account must have `users.op = true`; see [the first operator](Server-Operations#config-editor-admin).
 
 Typical use is a cron job or a shell alias on the server host: `erupe-cli players | grep -c .` to count players, or `erupe-cli ravi status` as a healthcheck before a siege.
+
+### API keys: give scripts their own credential
+
+A session token from `login` is a **game login**: it lives until it expires, cannot be restricted, and revoking it logs the account out. For a cron job, a dashboard or a Discord bot, issue an **API key** instead. It is a separate credential, limited to scopes, revocable on the spot, and recorded in the audit trail.
+
+```bash
+erupe-cli key create --name monitoring --scope read:players
+# Created key 3 (monitoring) with scopes read:players.
+# Token (shown once, store it now):
+#   erupe_3f9a…
+export ERUPE_API_TOKEN=erupe_3f9a…
+erupe-cli players --json
+erupe-cli key list            # id, name, prefix, scopes, last use
+erupe-cli key revoke 3        # the next request with it gets 401
+```
+
+The token is shown **once**. The server keeps only its SHA-256 hash, so a lost token is replaced, not recovered.
+
+| Scope | Grants |
+|-------|--------|
+| `read:players` | Read the player list and Raviente state. No admin rights needed: the right scope for monitoring. |
+| `admin:events` | List, start and stop events |
+| `admin:raviente` | Start and stop the Great Slaying |
+| `admin:content` | Reload content files |
+| `admin:users` | Accounts, bans, notices, distributions, config, other API keys, the audit trail |
+
+Two rules apply on top of scopes:
+
+- **A key never grants more than its owner.** An `admin:` scope still requires `users.op` on the owner's account, so demoting an operator disables their keys without deleting them.
+- **A key can only see and revoke itself.** Another operator's key id answers 404, not 403, so key ids cannot be enumerated.
+
+### Audit trail
+
+Every operator mutation is written to the `admin_audit` table with the account, the API key used (empty for a session token), the action, a short target and the client address. `erupe-cli audit` reads it back, newest first:
+
+```bash
+erupe-cli audit --limit 20
+erupe-cli audit --actor 1 --json
+```
+
+Revoking a key keeps its history: the audit rows survive with the key reference cleared.
+
 
 ## `binsync`
 

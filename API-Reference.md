@@ -18,6 +18,8 @@ A missing or unknown token answers `401 unauthorized` everywhere. Errors always 
 
 Operator calls (`/v2/admin`) add one requirement: the account must have `users.op = true`, otherwise `403 forbidden`. Nothing in the API grants that first flag; see [Server Operations](Server-Operations#config-editor-admin).
 
+The bearer credential can be either a session token from `/v2/login` or an **API key** (`erupe_…`) created with `POST /v2/admin/api-keys`. A key is limited to its scopes, and an admin scope still needs `users.op` on its owner. See [Operator Tools](Operator-Tools#api-keys-give-scripts-their-own-credential).
+
 ## Public endpoints
 
 No token needed.
@@ -73,7 +75,7 @@ Bearer token required. Every character call is scoped to the caller's account; a
 
 ## Operator endpoints (`/v2/admin`)
 
-Bearer token **and** `users.op`. Every mutation is logged with the operator's user ID.
+Bearer token **and** `users.op`. Every mutation is written to the audit trail (`admin_audit`) with the operator's user ID and, when a key was used, the key id.
 
 ### Accounts
 
@@ -94,6 +96,17 @@ Bearer token **and** `users.op`. Every mutation is logged with the operator's us
 | DELETE | `/v2/admin/notices/{id}` | Remove a notice |
 | GET / POST | `/v2/admin/distributions` | Gift-box distributions; `POST` adds `items: [{itemType, itemId, quantity}]` |
 | GET / DELETE | `/v2/admin/distributions/{id}` | Detail with items / delete |
+
+### API keys and audit
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| POST | `/v2/admin/api-keys` | `{"name", "scopes": [...], "expiresAt"?}`; the response carries `token` **once** |
+| GET | `/v2/admin/api-keys` | The caller's keys: id, name, prefix, scopes, dates (never the token) |
+| DELETE | `/v2/admin/api-keys/{id}` | Revoke; effective on the next request |
+| GET | `/v2/admin/audit?limit=&actor=` | Operator mutations, newest first |
+
+Scopes are `admin:users`, `admin:events`, `admin:raviente`, `admin:content` and `read:players`. A route outside a key's scopes answers `403 forbidden`; an unknown scope at creation answers `400 unknown_scope`; an expired or revoked key answers `401` like an unknown one.
 
 ### Events, content, config
 
