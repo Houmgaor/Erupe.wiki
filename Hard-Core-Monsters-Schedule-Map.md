@@ -4,7 +4,9 @@ This page is **reference data for the game client**, not for Erupe. It records t
 
 > **What this is not:** Erupe never reads `mhfsch.bin`. On the server side, Hard Core and GHC selection is expressed per quest in the quest JSON: `monster_variants` chooses the variant, `map_variant` the area layout. If you are editing server behaviour, look there — changing this table has no effect on a running server.
 
-**Provenance.** The monster IDs match `common/mhfmon` in the Erupe repository and can be checked against it. The schedule itself, the `is_GHC_check` / `is_em_special` flags and the "End of Life bin" alignment note come from reverse-engineering the retail client and cannot be verified against Erupe.
+**Provenance.** The monster IDs match `common/mhfmon` in the Erupe repository and can be checked against it. Hard Core quests themselves are documented publicly, for example [ja.wikipedia モンスターハンター フロンティア オンライン](https://ja.wikipedia.org/wiki/モンスターハンター_フロンティア_オンライン) (個体のバリエーション) and the 狩猟技クエスト sections of community wikis.
+
+The schedule data, the `is_GHC_check` / `is_em_special` flags and the "End of Life bin" alignment note come from reverse-engineering the retail client. **None of them is corroborated by a published source**: they describe an internal `mhfsch.bin` layout, which no official documentation covers. Read them as working notes, and prefer re-deriving a value from a client binary over trusting a row here.
 
 ## Reading the schedule
 

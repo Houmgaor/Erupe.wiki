@@ -2,7 +2,7 @@
 
 Story and cutscene scenarios. This page documents how Erupe finds and serves them, then lists the retail catalogue by category.
 
-> **Provenance:** the server only knows categories **0, 1, 3, 6 and 7**. Categories 4 and 5 in the table below are client-side reference and never appear in the Erupe sources. IDs and dates are retail data, not verifiable against this repository.
+> **Provenance:** titles, dates and scenario IDs come from retail data and cannot be checked against the server. What *can* be checked: the server names categories **0, 1, 3, 6 and 7** only. The shipped `scenario_counter` seed nonetheless contains rows for categories **4 (15 rows) and 5 (27 rows)** — the client displays whatever is in that table, so those categories work, they are simply unknown to the server's own comments and get no "item exchange" flag. One seed row is suspicious and worth reviewing before relying on it: `scenario_id 0, category_id 4`, which would point at the Basic scenario 17.
 
 ## How a scenario is found
 
@@ -29,6 +29,26 @@ mkdir -p game-data/content/scenario_counter
 
 Scenarios convert losslessly to JSON and back, keeping the sub-header chunks, UTF‑8 strings (flags 0x01/0x02), inline episode listings (0x08) and JKR-compressed chunks as opaque base64 blobs (0x10/0x20). Format reference: [`docs/scenario-format.md`](https://github.com/Houmgaor/Erupe/blob/develop/docs/scenario-format.md).
 
+## What the categories actually are
+
+The retail client has two scenario families, and Erupe's categories map onto them ([ja.wikipedia](https://ja.wikipedia.org/wiki/モンスターハンター_フロンティア_オンライン), sections シリーズクエスト and ストーリークエスト):
+
+| Retail family | Introduced | Erupe categories | What it is |
+|---------------|-----------|------------------|------------|
+| シリーズクエスト (series quests), from the receptionist NPC | **Forward.2** (28 September 2011) | 0 Basic, 1 Veteran (and the item-exchange rows 3/6/7 belong to it) | Deliveries and hunts that advance a short chain. The **Basic** series is always available and teaches the game; the **Veteran** series was released as timed events with unique rewards. |
+| ストーリークエスト (story quests), at the Prayer Tree Spring | **G3** (16 October 2013) | 4 (Diva main), 5 (Diva side) | The Diva storyline, with cutscenes. |
+
+So a Basic or Veteran row dated before **28 September 2011** is wrong, and a Diva row dated before **16 October 2013** is wrong.
+
+## Dates: what to trust
+
+The **scenario IDs and titles** are the useful part of this catalogue: they come from retail data, and the IDs match the shipped `scenario_counter` seed.
+
+The **dates** have not been matched to a surviving source. Beyond the introduction dates above, keep two rules in mind:
+
+- `2099/12/31` means "no end": the scenario stayed available until service closure on 18 December 2019, not that such a date was ever configured.
+- Rows that are out of chronological order against the introduction of their family are wrong. If a date above looks out of place, it probably is; correcting one against the [official chronology](https://web.archive.org/web/20191221122142/https://www.mhf-z.jp/archive) is the preferred fix. Nothing better than "indicative" can be promised for the rest.
+
 ## Scenario Types
 
 | Type | ID | Item exchange |
@@ -36,8 +56,8 @@ Scenarios convert losslessly to JSON and back, keeping the sub-header chunks, UT
 | Basic / Beginner Quests | 0 | |
 | Veteran Quests | 1 | |
 | Other Item Exchanges | 3 | yes |
-| Diva Main Story | 4 | *client only* |
-| Diva Side Story | 5 | *client only* |
+| Diva Main Story | 4 | not in server code, seeded anyway |
+| Diva Side Story | 5 | not in server code, seeded anyway |
 | Pallone Item Exchanges | 6 | yes |
 | Diva Item Exchanges | 7 | yes |
 

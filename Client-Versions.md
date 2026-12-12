@@ -3,6 +3,18 @@
 
 Every retail version, with the `ClientMode` string Erupe uses for it. `ClientMode` is the single switch that tells the server how to speak to the client; pick the one matching the game build your players connect with.
 
+## Sources
+
+The dates are retail history, not server behaviour; they cannot be checked against the Erupe sources. They were checked against:
+
+- **Capcom's own chronology** — [モンスターハンター フロンティアの軌跡](https://web.archive.org/web/20191221122142/https://www.mhf-z.jp/archive) (official `mhf-z.jp` archive, preserved by the Wayback Machine because the site now answers 503). One dated entry per update from Season 1.0 to ZZ. This is the primary source for every `Season`, `Forward`, `G` and `ZZ` date below.
+- **Japanese Wikipedia** — [モンスターハンター フロンティア オンライン](https://ja.wikipedia.org/wiki/モンスターハンター_フロンティア_オンライン), sections 沿革 (history) and 課金方式: console launch dates, the intermediate Z updates, the end of service, and the free-to-play final month.
+- **Famitsu** — [MHF-G → MHF-Z announcement](https://www.famitsu.com/news/201608/28114325.html) (28 August 2016): Frontier Z on 9 November 2016, PS4 on 22 November 2016.
+- **PR Times (Capcom press release)** — [MHF-ZZ update](https://prtimes.jp/main/html/rd/p/000000306.000013450.html): ZZ on 26 September 2018.
+- **English Wikipedia** — [Monster Hunter Frontier Z](https://en.wikipedia.org/wiki/Monster_Hunter_Frontier_Z) and [Monster Hunter Frontier G](https://en.wikipedia.org/wiki/Monster_Hunter_Frontier_G): Windows launch on 21 June 2007, service end on 18 December 2019.
+
+Where the official chronology and the launch news differ, both are given: the **archive date** is the update, the **launch date** is when a platform or shop opened. Rows with no citation are derived from patch logs or client data and are marked as such.
+
 ## What `ClientMode` changes
 
 | Behaviour | Applies to |
@@ -20,6 +32,24 @@ Every retail version, with the `ClientMode` string Erupe uses for it. `ClientMod
 `ClientMode` is upper-cased on load, and every mode from `G10.1` down is stored with a **` (Debug only)`** suffix — that suffix is what `GET /v2/server/info` and the logs show, so it is expected, not an error. An **unknown value silently falls back to `ZZ`**; check the startup log if a server answers as ZZ when you configured something else.
 
 ## Version tables
+
+### Platform availability is not the same as the update date
+
+A row's **Platform** column lists the platforms the server ran on **at that time**, not platforms that launched that day. Console launches are separate events:
+
+| Platform | Retail release | Service start | Service end |
+|----------|:---:|:---:|:---:|
+| Windows | — | 5 July 2007 | 18 December 2019 |
+| Xbox 360 | — | 7 July 2010 (open beta from 24 June) | 1 August 2018 |
+| PlayStation 3 | 20 November 2013 | 27 November 2013 (G3.1) | 18 December 2019 |
+| Wii U | 11 December 2013 | 18 December 2013 (G3.1) | 1 August 2018 |
+| PlayStation Vita | 13 August 2014 | 20 August 2014 (G5.1) | 18 December 2019 |
+| PlayStation 4 | — | 22 November 2016 (Z1) | 18 December 2019 |
+
+Sources: [ja.wikipedia 沿革](https://ja.wikipedia.org/wiki/モンスターハンター_フロンティア_オンライン) for the release/service dates, the [official chronology](https://web.archive.org/web/20191221122142/https://www.mhf-z.jp/archive) for the update-side dates. Retail release and service start differ by roughly a week on consoles — PS3 and Wii U opened on the **G3.1** update, the Vita on **G5.1**. Xbox 360 and Wii U closed on 1 August 2018; their players could migrate to PC.
+
+The June 2007 dates belong to the **open beta**, not the retail launch: it started on 21 June and was suspended the same day under load, then reopened on 28 June. The service opened on 5 July with Season 1.0, which is the date listed in the version tables. The Xbox 360 likewise ran an open beta from 24 June to 7 July 2010 before full service.
+
 
 Only the **ClientMode ID** column is valid in `config.json`. Some rows are sub-versions that share an ID with their parent: every Z1.x is `Z1`, every Z2.x is `Z2`, every Z3.x is `ZZ`. Those dotted forms (`Z1.1`, `Z2.3`) are not valid `ClientMode` values and fall back to `ZZ`; dotted modes that *are* valid are listed explicitly in the ID column, such as `G3.1` or `G10.1`.
 
@@ -77,12 +107,16 @@ Only the **ClientMode ID** column is valid in `config.json`. Some rows are sub-v
 ## Monster Hunter Frontier Z
 | Version | ClientMode ID | Date       | Platform                      | Clients Available | Notes                                         |
 |---------|---------------|------------|-------------------------------|-------------------|-----------------------------------------------|
-| Z1      | Z1            | 19/11/2016 | PC, X360, PS3, WIIU, PSV, PS4 | PC, WIIU, PSV     | Diva Defense (Interception/Reward) Week added |
+| Z1      | Z1            | 09/11/2016 | PC, X360, PS3, WIIU, PSV, PS4 | PC, WIIU, PSV     | Diva Defense (Interception/Reward) Week added |
 | Z1.1    | Z1            | 01/02/2017 | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         |                                               |
 | Z1.2    | Z1            | 19/04/2017 | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         |                                               |
-| Z2      | Z2            | 05/07/2017 | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         | Hunter Road added, Tower removed              |
+| Z2      | Z2            | 05/07/2017 (10th anniversary update) | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         | Hunter Road added, Tower removed              |
 | Z2.1    | Z2            | 01/11/2017 | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         |                                               |
 | Z2.2    | Z2            | 07/02/2018 | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         |                                               |
 | Z2.3    | Z2            | 18/04/2018 | PC, X360, PS3, WIIU, PSV, PS4 | WIIU, PSV         |                                               |
 | Z3 (ZZ) | ZZ            | 26/09/2018 | PC, PS3, PSV, PS4             | PSV               | Magnet Spike added, Mezeporta Festival added  |
 | Z3.1    | ZZ            | 30/01/2019 | PC, PS3, PSV, PS4             | PC, PS3, PSV      |                                               |
+
+## Corrections welcome
+
+This page is only as good as its sources. If a date or platform entry is wrong, open an issue on the [Erupe repository](https://github.com/Houmgaor/Erupe) with the patch notes or archived news page that proves it — adding a citation is preferred over changing a value without one.
