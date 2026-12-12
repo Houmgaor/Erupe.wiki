@@ -11,7 +11,7 @@ Erupe ships a handful of binaries behind `erupe-ce`. The release archives contai
 | [`patchtree`](#patchtree) | no | disk | Manifest for a self-hosted game-file tree |
 | [`questconv`](#questconv) | no | disk | Curating the data `binsync` serves |
 
-Developer-only binaries (`protbot`, `replay`, `positiontap`) are on [Developer Tooling](Developer-Tooling).
+Developer-only binaries (`protbot`, `replay`, `positiontap`) are on [Developer Tooling](Developer-Tooling). For metrics and the live event stream, see [API Reference](API-Reference#live-updates-metrics-discord).
 
 ## `erupe-cli`
 
@@ -92,6 +92,32 @@ Two rules apply on top of scopes:
 The live-player commands mirror the in-game ones: `reload-stage` is `!reload` applied to a whole stage, `course` is `!course`, `keyquest` is `!kqf set`, `teleport` is `!tele`. `kick` has no in-game equivalent and is a plain **disconnect**: nothing is written to the database and the player reconnects at once. To keep someone out, use `erupe-cli ban`.
 
 Two of them are off by default, like their in-game twins, because a wrong value desynchronises a save (`AllowKeyQuest`) or moves a player without a load screen (`AllowTeleport`). They also need the `admin:users` scope, so a monitoring key can call `kick` and `reload-stage` but never reach them. See [the admin API](API-Reference#session-actions).
+
+### Discord administration
+
+The bot can run a few operator commands from Discord, if you give it its own credential:
+
+```json
+"Discord": {
+  "Enabled": true,
+  "BotToken": "…",
+  "AdminAPIKey": "erupe_…",
+  "AdminRoleIDs": ["123456789012345678"]
+}
+```
+
+Create the key with the scopes you want the commands to have:
+
+```bash
+erupe-cli key create --name discord --scope read:players --scope admin:raviente --scope admin:events
+```
+
+- `/status`, `/players` need `read:players`; `/ravi-start`, `/ravi-stop` need `admin:raviente`; `/event-start`, `/event-stop` need `admin:events`.
+- `AdminAPIURL` is only needed when the API is **not** in the channelserver process; otherwise it defaults to `http://127.0.0.1:<API.Port>`.
+- `AdminRoleIDs` is the human check: **empty means nobody**, so a leaked key is not enough on its own.
+- Commands are registered with Discord only when `AdminAPIKey` is set, so an existing bot does not suddenly grow admin commands.
+
+Every action goes through the HTTP API with that key, so it shows up in the audit trail under the key's id.
 
 ### Audit trail
 

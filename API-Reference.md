@@ -106,6 +106,26 @@ Bearer token **and** `users.op`. Every mutation is written to the audit trail (`
 | DELETE | `/v2/admin/api-keys/{id}` | Revoke; effective on the next request |
 | GET | `/v2/admin/audit?limit=&actor=` | Operator mutations, newest first |
 
+### Live updates, metrics, Discord
+
+| Method | Path | Auth | Purpose |
+|--------|------|:---:|---------|
+| GET | `/v2/admin/stream?interval=5` | token, `read:players` | Server-sent events: `ready`, then a `snapshot` every interval (1–300 s) with players **and** Raviente in one frame |
+| GET | `/metrics` | **none** | Prometheus text format; 404 unless `Prometheus.Enabled` |
+
+**The stream is read with `fetch()`, not `EventSource`.** There is no `?token=` parameter: a credential in a URL lands in proxy logs, browser history and `Referer` headers. Send the normal `Authorization: Bearer` header and read the response body as a stream.
+
+```js
+const res = await fetch("/v2/admin/stream", {
+  headers: { Authorization: `Bearer ${token}` },
+});
+const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+```
+
+**`/metrics` takes no token**, because Prometheus cannot follow a refresh flow. Turn it on only when the API port is reachable by the scraper alone, or allow-list `/metrics` at the reverse proxy. It exports `erupe_build_info`, `erupe_uptime_seconds`, `erupe_database_up`, `erupe_players_connected`, `erupe_channels`, per-channel `erupe_channel_players` and `erupe_raviente_*`, plus an operator API latency histogram and `erupe_admin_requests_total` by status.
+
+The Discord bot can run six of these commands (`/status`, `/players`, `/ravi-start`, `/ravi-stop`, `/event-start`, `/event-stop`) with its own scoped key; see [Operator Tools](Operator-Tools#discord-administration).
+
 ### Session actions
 
 Explicit endpoints, never a generic "run this chat command" call, so each can be scoped and audited on its own.
