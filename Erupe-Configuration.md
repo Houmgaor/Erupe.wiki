@@ -4,29 +4,34 @@
 | Variable               | Description                                                                                                         | Default      | Options                                                                               |
 |------------------------|---------------------------------------------------------------------------------------------------------------------|--------------|---------------------------------------------------------------------------------------|
 | Host                   | The IP or host address to allow connections from                                                                    | 127.0.0.1    |                                                                                       |
-| BinPath                | The bin path folder is where you place files needed for various parts of the game such as scenario and quest files  | bin          |                                                                                       |
+| BinPath                | Folder holding quest, scenario, Hunting Road and content files. `bin` is kept for upgrades: it resolves to `game-data/` when `bin/quests` is empty or missing, so new installs use `game-data/` | bin          |                                                                                       |
 | ContentPath            | Directory of `<table>/*.json` [content files](Database-Setup#content-files) synchronised into the database on start and on `POST /v2/admin/content/reload`; empty = `<BinPath>/content`| ""           |                                                                                       |
-| Language               | Sets the language of server-side strings. Only English `en` and Japanese `jp` are available, contributions welcome  | en           | en/jp                                                                                 |
+| Language               | Default language of server-side strings (chat replies, guild invite mails, cafe/timer broadcasts). Players override it per account with `!lang` | jp           | en/jp/fr/es/zh                                                                        |
 | DisableShutdownCountdown | Shut down at once instead of counting down in game first (lets scripts restart unattended). Replaces the deprecated `DisableSoftCrash`, which is ignored | false | |
 | ShutdownCountdownSeconds | Seconds of in-game countdown before a shutdown | 10 | |
 | ShutdownDrainSeconds | Extra seconds to wait for players to disconnect before closing their sessions | 30 | |
-| HideLoginNotice        | Hides the notices that appear on login from `LoginNotices`                                                          | true         |                                                                                       |
-| LoginNotices           | Array of MHFML-formatted login notices (see below)                                                                  |              |                                                                                       |
+| HideLoginNotice        | Hides the notices that appear on login, from both `LoginNotices` and the `notices` table                            | true         |                                                                                       |
+| LoginNotices           | Array of MHFML-formatted login notices (see below). Notices created through the admin API are appended after these    |              |                                                                                       |
 | PatchServerManifest    | Bare host (no scheme) the sign server hands to the original launcher for `/mhf_file.php`; see [Client Distribution](Client-Distribution) |              | Required for PS3 clients                                                              |
 | PatchServerFile        | Bare host (no scheme) the original launcher fetches `/mhfdat/…` from; usually the same as above                       |              | Required for PS3 clients                                                              |
-| ScreenshotAPIURL       | See [ZeruLight/Servers](https://github.com/ZeruLight/Servers#mhf-screenshot-bbs-api)                                |              |                                                                                       |
 | DeleteOnSaveCorruption | Flags characters with corrupted savedata as deleted, can be used as punishment for cheaters                         | false        |                                                                                       |
-| ClientMode             | Changes the targeted Client Version, see [Client Versions](https://github.com/ZeruLight/Erupe/wiki/Client-Versions) | ZZ           |                                                                                       |
+| DisableSaveIntegrityCheck | Skips the SHA-256 check of saves at load. Only needed when importing saves from another server; prefer clearing `savedata_hash` for the one character | false | |
+| ClientMode             | Changes the targeted Client Version, see [Client Versions](Client-Versions)                                          | ZZ           | S1.0 … ZZ                                                                             |
 | QuestCacheExpiry       | Number of seconds decrypted Event Quest data will be cached                                                         | 300          |                                                                                       |
 | CommandPrefix          | Sets the in-game Chat Command prefix                                                                                | !            |                                                                                       |
 | AutoCreateAccount      | Allows users that don't exist to auto create their account from initial login                                       | true         |                                                                                       |
-| DefaultCourses         | Sets the Courses that will always be enabled by their ID                                                            | 1, 23, 24    | See [Enumerations](https://github.com/ZeruLight/Erupe/wiki/Enumerations#course-types) |
+| DefaultCourses         | Sets the Courses that will always be enabled by their ID (added to `users.rights`)                                  | 1, 23, 24    | See [Enumerations](Enumerations#course-types)                                         |
 | EarthStatus            | Enables Pallone Fest, Tower and Conquest War events                                                                 | 0            |1=Conquest 2=Conquest, 11=Pallone, 12 = Pallone Reward, 21=Tower                                                      |
 | EarthID                | A random event ID                                                                                                   | 0            |                                                                                       |
 | EarthMonsters          | Sets the IDs of the monsters targeted in the Conquest War                                                           | 0            |                                                                                       |
 | SaveDumps.Enabled      | Enables save dumps to a folder that is set at `SaveDumps.OutputDir`                                                 | true         |                                                                                       |
 | SaveDumps.RawEnabled   | Enables saving an uncompressed copy of the savedata                                                                 | false        |                                                                                       |
 | SaveDumps.OutputDir    | The folder that save dumps are saved to                                                                             | save-backups |                                                                                       |
+| LoopDelay              | Milliseconds each session waits between two passes of its packet loop. Lower is more responsive and costs more CPU   | 50           | min 1                                                                                  |
+| SavedataExport.Enabled | Let players download their own save (`GET /v2/characters/{id}/export`) and issue an import token on another server; see [Server Operations](Server-Operations#transferring-a-character-to-another-server) | false | |
+| SavedataExport.TokenTTL | Lifetime in seconds of a self-service import token                                                                 | 3600         | 60–604800                                                                              |
+| SavedataExport.MaxExportsPerHr | Save downloads per account per hour (0 = unlimited)                                                         | 6            |                                                                                        |
+| SavedataExport.MaxTokensPerHr | Import tokens issued per account per hour (0 = unlimited)                                                   | 6            |                                                                                        |
 
 #### MHFML Tags (Login Notice Formatting)
 
@@ -60,11 +65,12 @@ Login notices use MHFML (Monster Hunter Frontier Markup Language) tags:
 | LogOutboundMessages | Enables logging outbound messages to stdout                                                 | false   |            |
 | LogMessageData      | Enables logging the data transferred as a hexdump                                           | false   |            |
 | MaxHexdumpLength    | Maximum number of hex bytes that will be dumped to stdout                                   | 256     |            |
-| DivaOverride        | Overrides the Diva Defense event status in game                                             | 0       | 0/1/2/3/-1 |
-| FestaOverride       | Overrides the Hunter Festival event status in game                                          | -1      | 0/1/2/3/-1 |
-| TournamentOverride  | Overrides the Hunter Tournament event status in game                                        | 0       | 0/1/2/3/-1 |
+| DivaOverride        | Forces the Diva Defense event state: `1`–`3` a phase, `0` inactive, `< 0` no override      | -1      | -1/0/1/2/3 |
+| FestaOverride       | Forces the Hunter Festival event state, same values as `DivaOverride`                       | -1      | -1/0/1/2/3 |
+| TournamentOverride  | Forces the Hunting Tournament event state, same values as `DivaOverride`                    | -1      | -1/0/1/2/3 |
 | DisableTokenCheck   | This disables the random token that is generated at login from being checked, very insecure | false   |            |
 | QuestTools          | Enables various quest debug logs                                                            | false   |            |
+| AutoQuestBackport   | Backports newer quests to servers on `ClientMode` Z1 and below                              | true    |            |
 | ProxyPort           | See [rockisch/mhf-dev-proxy](https://github.com/rockisch/mhf-dev-proxy)                     | 0       |            |
 | CapLink.Values      | Sets values that are checked by the game client                                             |         |            |
 | CapLink.Key         | A string secure key                                                                         |         |            |
@@ -75,7 +81,8 @@ Login notices use MHFML (Monster Hunter Frontier Markup Language) tags:
 
 | Variable                       | Description                                                                              | Default | Options         |
 |--------------------------------|------------------------------------------------------------------------------------------|---------|-----------------|
-| FeaturedWeapons                | Number of Active Feature weapons to generate daily                                       | 1       |                 |
+| MinFeatureWeapons              | Minimum number of Active Feature weapons to generate daily                               | 0       |                 |
+| MaxFeatureWeapons              | Maximum number of Active Feature weapons to generate daily (old name: `FeaturedWeapons`) | 1       |                 |
 | MaximumNP                      | Maximum number of N Points held by a player                                              | 100000  |                 |
 | MaximumRP                      | Maximum number of Ryoudan (Clan) Points held by a player                                 | 50000   |                 |
 | MaximumFP                      | Maximum number of Festa Points held by a player                                          | 120000  |                 |                                                           
@@ -84,7 +91,9 @@ Login notices use MHFML (Monster Hunter Frontier Markup Language) tags:
 | DisableBoostTime               | Disables the daily NetCafe Boost Time                                                    | false   |                 |
 | BoostTimeDuration              | The number of seconds NetCafe Boost Time lasts for                                       | 7200    |                 |
 | ClanMealDuration               | The number of seconds a Clan Meal can be activated for after cooking                     | 3600    |                 |
-| ClanMemberLimits               | Sets the max Clan Members after hitting Rank thresholds (Max. 100)                       |         | [Rank, Members] |
+| ClanMemberLimits               | Sets the max Clan Members after hitting Rank thresholds (Max. 100)                       | [[0,30],[3,40],[7,50],[10,60]] | [Rank, Members] |
+| RPAccrualNormalSeconds         | Seconds of play outside NetCafe that award one RP                                        | 1800    |                 |
+| RPAccrualCafeSeconds           | Seconds of play in NetCafe that award one RP                                             | 900     |                 |
 | BonusQuestAllowance            | Number of Bonus Point Quests to allow daily                                              | 3       |                 |
 | DailyQuestAllowance            | Number of Daily Quests to allow daily                                                    | 1       |                 |
 | LowLatencyRaviente             | Experimental mode to instantly update global Raviente hitpoints                          | false   |                 |
@@ -144,77 +153,8 @@ The REST API (default port 8080) used by mhf-outpost, web sign-up pages and save
 | LandingPage.Title   | Landing page title                                                                                   |         |         |
 | LandingPage.Content | Landing page body, raw HTML allowed                                                                  |         |         |
 
-### `Logging` Configuration
-
-> **Branch availability:** File logging is available on the `v9.2.x-stable` branch. The `main` branch logs to stdout only.
-
-When enabled, Erupe uses [lumberjack](https://github.com/natefinch/lumberjack) for automatic log rotation and compression.
-
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `LogToFile` | boolean | `true` | Enable file logging (logs to both console and file) |
-| `LogFilePath` | string | `"logs/erupe.log"` | Path to log file (directory created automatically) |
-| `LogMaxSize` | number | `100` | Maximum log file size in MB before rotation |
-| `LogMaxBackups` | number | `3` | Number of old log files to keep |
-| `LogMaxAge` | number | `28` | Maximum days to retain old logs |
-| `LogCompress` | boolean | `true` | Compress rotated log files with gzip |
-
-#### Log Rotation
-
-When the current log reaches `LogMaxSize` MB:
-
-1. Current log is renamed to `erupe.log.YYYY-MM-DD-HH-MM-SS`
-2. If `LogCompress` is `true`, old log is compressed to `.gz`
-3. New `erupe.log` is created
-4. Logs beyond `LogMaxBackups` count or `LogMaxAge` days are deleted
-
-#### Log Format
-
-The format depends on `DevMode`:
-
-- **`DevMode: true`** — human-readable console format: `2025-11-18T10:30:45.123Z INFO channelserver Player connected {"charID": 12345}`
-- **`DevMode: false`** — JSON format: `{"level":"info","ts":"...","logger":"channelserver","msg":"Player connected","charID":12345}`
-
-#### Disk Space Estimate
-
-```
-Total ≈ (LogMaxSize × LogMaxBackups) / CompressionRatio
-```
-
-Text logs compress ~10:1, JSON logs ~8:1. Default settings (100 MB × 3 backups, compressed) use roughly **30 MB** of disk.
-
-#### Examples
-
-**Standard production:**
-```json
-"Logging": {
-  "LogToFile": true,
-  "LogFilePath": "logs/erupe.log",
-  "LogMaxSize": 100,
-  "LogMaxBackups": 7,
-  "LogMaxAge": 30,
-  "LogCompress": true
-}
-```
-
-**Development (no file logging):**
-```json
-"Logging": {
-  "LogToFile": false
-}
-```
-
-**High-volume server:**
-```json
-"Logging": {
-  "LogToFile": true,
-  "LogFilePath": "/var/log/erupe/erupe.log",
-  "LogMaxSize": 500,
-  "LogMaxBackups": 14,
-  "LogMaxAge": 60,
-  "LogCompress": true
-}
-```
+### Logging
+Erupe has no logging configuration: it logs to stdout with a development-format zap logger (human-readable, one line per event). To write logs to a file and rotate them, redirect stdout, e.g. with systemd (`StandardOutput=append:/var/log/erupe/erupe.log`), Docker's `--log-driver`, or `erupe-ce >> erupe.log 2>&1` behind `logrotate`.
 
 ### Discord
 There is limited Discord capability in Erupe. The feature allows you to relay messages from your server into a channel.
@@ -230,8 +170,13 @@ There are several chat commands that can be turned on and off. Most are for admi
 | Teleport | tele X,Y      | Teleports the user to specific x,y coordinates | disabled |                                                                                       |
 | Reload   | reload        | Reloads all users and character objects        | enabled  |                                                                                       |
 | KeyQuest | kqf FLAGS     | Sets the Key Quest Flag for your character     | disabled |                                                                                       |
-| Course   | course OPTION | Enables/Disables a course for your account     | enabled  | See [Enumerations](https://github.com/ZeruLight/Erupe/wiki/Enumerations#course-types) |
+| Course   | course OPTION | Enables/Disables a course for your account     | enabled  | See [Enumerations](Enumerations#course-types) |
 | PSN      | psn USERNAME  | Links the specified PSN to your account        | enabled  |                                                                                       |
+| Discord  | discord       | Generates a token to link your Discord account | enabled  |                                                                                       |
+| Ban      | ban CID TIME  | Bans an account (operators only, regardless of `Enabled`) | disabled | TIME: 1s/1m/1h/1d/1mo/1y |
+| Timer    | timer         | Toggles the quest timer                        | enabled  |                                                                                       |
+| Playtime | playtime      | Shows your playtime                            | enabled  |                                                                                       |
+| Language | lang LANG     | Shows or changes your language preference      | enabled  | en/jp/fr/es/zh                                                                        |
 
 ### Ravi Sub Commands
 | Name     | command                        | Description                   |
@@ -271,7 +216,7 @@ There are several chat commands that can be turned on and off. Most are for admi
 
 ### Courses (Subscription Types)
 
-See [Enumerations](https://github.com/ZeruLight/Erupe/wiki/Enumerations#course-types) for the full course type list.
+See [Enumerations](Enumerations#course-types) for the full course type list.
 
 Courses are stored as a bitfield in `users.rights`. Players toggle available courses with the [`!course` command](Player-Commands#course).
 
@@ -335,7 +280,7 @@ The following can be edited via the database for gameplay customization.
 - Festival
 - Gacha
 - Net-Cafe
-- [Scenarios](https://github.com/ZeruLight/Erupe/wiki/Scenarios)
+- [Scenarios](Scenarios)
 
 There are examples of these in `server/migrations/seed/`, loaded automatically on a fresh database (see [Database Setup](Database-Setup#default-content-seeds)).
 
@@ -350,8 +295,9 @@ Before running a public-facing server, verify:
 - [ ] Strong `Database.Password` set (not blank, not default)
 - [ ] `Rights` command disabled in `Commands` array (or restricted to operators)
 - [ ] `KeyQuest` command disabled (unless intentional)
-- [ ] `Ban` command disabled for non-operators
+- [ ] Note that `Ban`, `Rights`, `Teleport` and `KeyQuest` are operator-only: they check `users.op`, so `Enabled: true` exposes them to operators, never to players
+- [ ] `SavedataExport.Enabled: false` unless players must move characters between servers; if enabled, keep `MaxExportsPerHr`/`MaxTokensPerHr` low
 - [ ] Firewall configured for only necessary ports (see [Server Operations](Server-Operations#firewall-configuration))
 - [ ] Database not exposed publicly (bind PostgreSQL to `localhost` or internal network)
-- [ ] `Logging` enabled for monitoring and incident response
+- [ ] Server output collected (journald, Docker logging driver…) for monitoring and incident response
 - [ ] `SaveDumps.Enabled: true` for character backup recovery
