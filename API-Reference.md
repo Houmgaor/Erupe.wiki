@@ -158,7 +158,16 @@ Scopes are `admin:users`, `admin:events`, `admin:raviente`, `admin:content` and 
 | PUT | `/v2/admin/events/{type}` | Start or restart at `{"startTime"}` (default now); `type` is `festa`, `diva`, `vs` or `mezfes` |
 | DELETE | `/v2/admin/events/{type}` | Stop (remove the rows) |
 | POST | `/v2/admin/content/reload` | Re-apply [content files](Database-Setup#content-files) without a restart |
+| GET / POST | `/v2/admin/shops/{type}/{id}` | List a shop tab, or add a row |
+| PATCH / DELETE | `/v2/admin/shops/{type}/{id}/{item}` | Change or remove one shop row |
+| GET | `/v2/admin/event-quests` | Every `event_quests` row |
+| PATCH | `/v2/admin/event-quests/{id}` | Change one row's schedule |
+| POST | `/v2/admin/event-quests/reset` | Restart the rotation for every row at `{"startTime"}` (default now) |
 | GET / PATCH | `/v2/admin/config` | Read or change `config.json` ([config editor](Server-Operations#config-editor-admin)) |
+
+Shop rows are the `shop_items` table, one row at a time from [Operator Tools](Operator-Tools#shops-and-event-quests). The row `id` is the item hash the client and the purchase counters use, so it is **given, never generated**, and cannot change once created: a taken id answers `409`, a write to an id in another tab answers `404`. A tab holds at most **256 rows the client shows** (`maxItemRows`); past that, `truncated: true` says the tail is invisible in game — the API never hides a row it was asked for.
+
+`LoginNotices` is the one config option applied **without a restart**: a PATCH writes it through to the running server, and the editor marks it `hotReload` instead of `pending` (unsetting it means an empty list). Every other option, including those in a file edited by hand, still waits for a restart.
 
 ### Live game state
 

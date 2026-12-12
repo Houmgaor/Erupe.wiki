@@ -267,7 +267,9 @@ to edit `config.json` in the browser (9.7.0 and later):
 - Values are checked before saving, and the whole file must still load. The
   previous file is kept as `config.json.bak`; keys you did not touch keep
   their order and spelling.
-- Changes apply when Erupe restarts. Options saved but not yet loaded are
+- Changes apply when Erupe restarts, except `LoginNotices`: it is marked *no
+  restart* and takes effect on the next sign-in, which is how an operator posts
+  an announcement without restarting. Options saved but not yet loaded are
   marked *restart needed*.
 - Keys Erupe does not recognise, such as a misspelt option or one placed in
   the wrong section, are listed at the top of the page. Erupe also logs them at

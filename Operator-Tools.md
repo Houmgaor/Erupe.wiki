@@ -79,7 +79,7 @@ The token is shown **once**. The server keeps only its SHA-256 hash, so a lost t
 | `read:players` | Read the player list and Raviente state. No admin rights needed: the right scope for monitoring. |
 | `admin:events` | List, start and stop events |
 | `admin:raviente` | Start and stop the Great Slaying |
-| `admin:content` | Reload content files |
+| `admin:content` | Reload content files, edit shops and event-quest rotation |
 | `admin:users` | Accounts, bans, notices, distributions, config, other API keys, the audit trail |
 
 Two rules apply on top of scopes:
@@ -92,6 +92,27 @@ Two rules apply on top of scopes:
 The live-player commands mirror the in-game ones: `reload-stage` is `!reload` applied to a whole stage, `course` is `!course`, `keyquest` is `!kqf set`, `teleport` is `!tele`. `kick` has no in-game equivalent and is a plain **disconnect**: nothing is written to the database and the player reconnects at once. To keep someone out, use `erupe-cli ban`.
 
 Two of them are off by default, like their in-game twins, because a wrong value desynchronises a save (`AllowKeyQuest`) or moves a player without a load screen (`AllowTeleport`). They also need the `admin:users` scope, so a monitoring key can call `kick` and `reload-stage` but never reach them. See [the admin API](API-Reference#session-actions).
+
+### Shops and event quests
+
+The two operator jobs that used to need a `psql` session now have endpoints and CLI commands.
+
+```bash
+erupe-cli shop list 8/1                                   # a shop tab, cheapest first
+erupe-cli shop add 8/1 --id 123456 --item 501 --cost 300
+erupe-cli shop set 8/1 --id 123456 --cost 250             # only what you pass changes
+erupe-cli shop delete 8/1 --id 123456
+
+erupe-cli eventquest list
+erupe-cli eventquest set --id 4 --active 7 --inactive 0   # one row's schedule
+erupe-cli eventquest reset --at 2026-12-15T00:00:00Z       # the whole rotation from that instant
+```
+
+- A shop tab shows at most **256 rows** in game. `shop list` prints every row and warns when there are more, because the extra ones are simply not visible to players; move a listing to another tab or raise its cost rather than wonder why it does not appear.
+- `--cost`, `--item`, `--quantity` and `--level` only send what you pass, so `shop set --id N --cost 250` leaves the rest alone. But `shop add` writes **all** the fields, so an omitted one takes its default: pass `--cost` and `--item` at least, then `set` the rest.
+- The row id is the item hash the client knows and remembers purchase counts against. Erupe never generates one and never lets you change it.
+
+Edits are live at once: shop rows are read per request. Event-quest edits are visible to the client on its next quest-list refresh.
 
 ### Discord administration
 
