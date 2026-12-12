@@ -2,13 +2,14 @@
 
 ## Quest & Scenario Files
 
-The `bin/` directory (configured via `BinPath` in config.json) holds game data files the server sends to clients.
+The data directory (configured via `BinPath` in config.json) holds game data files the server sends to clients. New installs use `game-data/`; an install that still has a populated `bin/` keeps using it. With the default `BinPath` of `bin`, Erupe picks `game-data/` when `bin/quests` is empty or missing.
 
 ```
-bin/
+game-data/
 ├── quests/              # Quest files (.bin or .json)
 ├── scenarios/           # Scenario files (.bin or .json)
 ├── events/              # Organized quest archives (not read by server)
+├── content/             # Content files, see Database Setup
 ├── rengoku_data.bin     # Hunting Road config (.bin or .json)
 └── save_override.bin    # Optional: forces savedata values on character creation
 ```
@@ -17,11 +18,11 @@ bin/
 
 All three file types support a human-readable `.json` alternative. The server always tries `.bin` first and falls back to `.json` automatically — existing binary files work unchanged.
 
-**Quest** (`bin/quests/<name>.json`): covers all binary sections — quest text (UTF-8, converted to Shift-JIS on the wire), objectives, monster spawns, reward tables, supply box, stages, map sections, gathering points, and more. Use `ParseQuestBinary` to convert an existing `.bin` to JSON.
+**Quest** (`game-data/quests/<name>.json`): covers all binary sections — quest text (UTF-8, converted to Shift-JIS on the wire), objectives, monster spawns, reward tables, supply box, stages, map sections, gathering points, and more. Convert an existing `.bin` to JSON with the `questconv` tool (`questconv export --bin-path game-data --out export/`); `docs/quest-file-format.md` has the format reference.
 
-**Scenario** (`bin/scenarios/<name>.json`): supports sub-header chunks with UTF-8 strings (flags 0x01/0x02), inline episode listings (flag 0x08), and opaque base64 blobs for JKR-compressed chunks (flags 0x10/0x20). See `docs/scenario-format.md` in the Erupe repository for the full format reference.
+**Scenario** (`game-data/scenarios/<name>.json`): supports sub-header chunks with UTF-8 strings (flags 0x01/0x02), inline episode listings (flag 0x08), and opaque base64 blobs for JKR-compressed chunks (flags 0x10/0x20). See `docs/scenario-format.md` in the Erupe repository for the full format reference.
 
-**Hunting Road** (`bin/rengoku_data.json`): define multi-road and solo-road floors, spawn tables, and monster IDs in plain JSON. The server assembles and ECD-encrypts the binary at startup.
+**Hunting Road** (`game-data/rengoku_data.json`): define multi-road and solo-road floors, spawn tables, and monster IDs in plain JSON. The server assembles the binary at startup and serves it as `ECD(JKR3(raw))`, the form the client expects.
 
 ### Quest File Naming
 
@@ -78,7 +79,7 @@ Each tournament row has four Unix timestamps that drive the phase shown to the c
 |-------|---------|
 | `tournaments` | One row per tournament instance (schedule) |
 | `tournament_cups` | Competition categories (speed hunt, fishing, etc.) linked to a tournament |
-| `tournament_sub_events` | Specific hunt/fish targets grouped by `cup_group` |
+| `tournament_sub_events` | Specific hunt/fish targets, shared across tournaments (no tournament ID); cups reference them by `cup_group` |
 | `tournament_entries` | Player registrations |
 | `tournament_results` | Submitted run records (submission order = rank proxy) |
 
@@ -94,14 +95,14 @@ Update the demo row or insert a new one:
 -- Update the existing demo tournament
 UPDATE tournaments SET
     name        = '第151回公式狩猟大会',
-    start_time  = EXTRACT(epoch FROM '2026-04-01 14:00:00+09'::timestamptz)::bigint,
-    entry_end   = EXTRACT(epoch FROM '2026-04-04 14:00:00+09'::timestamptz)::bigint,
-    ranking_end = EXTRACT(epoch FROM '2026-04-13 14:00:00+09'::timestamptz)::bigint,
-    reward_end  = EXTRACT(epoch FROM '2026-04-20 14:00:00+09'::timestamptz)::bigint
-WHERE id = 1;
+    start_time  = EXTRACT(epoch FROM '2026-04-01 14:00:00+09'::timestamptz)::double precision::bigint,
+    entry_end   = EXTRACT(epoch FROM '2026-04-04 14:00:00+09'::timestamptz)::double precision::bigint,
+    ranking_end = EXTRACT(epoch FROM '2026-04-13 14:00:00+09'::timestamptz)::double precision::bigint,
+    reward_end  = EXTRACT(epoch FROM '2026-04-20 14:00:00+09'::timestamptz)::double precision::bigint
+WHERE name = 'Tournament #150';
 ```
 
-To add new cup types or hunt targets, insert rows into `tournament_cups` (with the correct `tournament_id`) and `tournament_sub_events` (linked by `cup_group`).
+To add new cup types or hunt targets, insert sub-events into `tournament_sub_events` (shared by every tournament) and cups into `tournament_cups`, which carry the `tournament_id` and reference their targets by `cup_group`.
 
 ### Known limitation
 
@@ -203,16 +204,26 @@ Only the character. The account, guild membership, quest/achievement history and
 
 The optional REST API (default port 8080) provides launcher integration and account management.
 
-### Launcher Endpoints
+### Public Endpoints
+
+Launchers, including [mhf-outpost](Client-Distribution), use the `/v2` tree. Authenticated calls take `Authorization: Bearer <token>`, where the token comes from `POST /v2/login` (or `POST /login`); there is no JWT, the token is a row in `sign_sessions`.
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| GET | `/launcher` | Launcher splash page (banners, messages, links) |
-| POST | `/login` | Authenticate (username/password → token + character list) |
-| POST | `/register` | Create account |
-| POST | `/character/create` | Create character (requires token) |
-| POST | `/character/delete` | Delete character (requires token + charId) |
-| POST | `/character/export` | Export character save data |
+| GET | `/v2/launcher` | Launcher splash page (banners, messages, links) |
+| POST | `/v2/login` | Authenticate (username/password → token, character list, courses, patch server) |
+| POST | `/v2/register` | Create account |
+| GET | `/v2/version` | Server version and `ClientMode` |
+| GET | `/v2/health` | Liveness, pings the database |
+| GET | `/v2/server/status` | MezFes schedule, featured weapon, active events |
+| GET | `/v2/server/info` | `clientMode` and patch `manifestId` |
+| POST | `/v2/characters` | Create a character (token) |
+| POST | `/v2/characters/{id}/delete`, DELETE `/v2/characters/{id}` | Delete a character (token) |
+| GET | `/v2/characters/{id}/export` | Download the save, see [Transferring a Character](Server-Operations#transferring-a-character-to-another-server) |
+| POST | `/v2/characters/{id}/import-token` | Issue an import token for this character |
+| POST | `/v2/characters/{id}/import` | Import a save with that token |
+
+The legacy paths (`/launcher`, `/login`, `/register`, `/character/create`, `/character/delete`, `/character/export`) still work. Also served: `GET /` (landing page, `API.LandingPage`), `GET /dashboard` and `GET /api/dashboard/stats` (read-only server statistics), `GET /health`, `GET /version`, and the screenshot BBS (`/api/ss/bbs/*`). With `API.PatchTree.Enabled`, `/mhf_file.php` and `/mhfdat/*` serve the client patch tree, see [Client Distribution](Client-Distribution#hosting-the-patch-tree).
 
 ### Operator Endpoints (`/v2/admin`)
 
@@ -236,10 +247,14 @@ the operator's user ID.
 | GET | `/v2/admin/events` | Rows of the `events` table |
 | PUT | `/v2/admin/events/{festa\|diva\|vs\|mezfes}` | Start or restart a cycle at `{"startTime"}` (default now) |
 | DELETE | `/v2/admin/events/{type}` | Stop (remove the rows) |
+| GET | `/v2/admin/players` | Players currently connected, with their stage and channel |
+| GET | `/v2/admin/raviente` | Raviente siege state (HP, multiplier, signed-up players) |
+| PUT / POST | `/v2/admin/raviente/start` | Start a siege; `?channel=<port>` or `{"channel": n, "force": bool}`, default channel has the most players |
+| DELETE / POST | `/v2/admin/raviente/stop` | Stop a siege; `force` is needed while players are signed up |
 | POST | `/v2/admin/content/reload` | Synchronise the [content files](Database-Setup#content-files) (`game-data/content/`) into the database without a restart |
 | GET / PATCH | `/v2/admin/config` | Read `config.json` with every option's description, value, default and restart state; change options (`{"set": {"GameplayOptions.MaximumRP": 60000}, "unset": ["Host"]}`), written on restart |
 
-Full request/response shapes: `docs/openapi.yaml` in the repository.
+Full request/response shapes: `docs/openapi.yaml` in the repository (generated from the `/v2` routes; check `server/api/` for endpoints added since).
 
 ### Config Editor (`/admin`)
 
@@ -340,7 +355,7 @@ Messages are normalized: Discord mentions become `@username`, emoji become `:emo
 
 | Service | Port | Purpose |
 |---------|------|---------|
-| `db` | 5432 | PostgreSQL (auto-inits schema on first run via `setup.sh`) |
+| `db` | 5432 | PostgreSQL (Erupe creates the schema with its embedded migrations on first start) |
 | `pgadmin` | 5050 | Database admin UI (`user@pgadmin.com` / `password`) |
 | `server` | 53312, 8080, 53310, 54001-54008 | Erupe |
 
@@ -350,7 +365,7 @@ Messages are normalized: Discord mentions become `@username`, emoji become `:emo
 cd docker/
 docker compose up db pgadmin       # 1. Start DB (auto-applies schemas on first run)
 # Configure config.json (use "db" as database host)
-# Place quest/scenario files in bin/
+# Place quest/scenario files in game-data/
 docker compose up server           # 2. Start Erupe
 ```
 
@@ -362,7 +377,7 @@ docker compose up server           # 2. Start Erupe
 
 ### Troubleshooting
 
-If PostgreSQL doesn't initialize properly, check that `docker/init/setup.sh` has LF line endings (not CRLF).
+The compose file pulls `ghcr.io/mezeporta/erupe:main`. To run a local build, uncomment the `build:` block in `docker-compose.yml` and run `docker compose build` after updating.
 
 ## Firewall Configuration
 
