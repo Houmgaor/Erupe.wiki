@@ -98,4 +98,4 @@ A new code means five things: a `lang_<code>.go` string table implementing the s
 - [Erupe Configuration](Erupe-Configuration) — `Language`
 - [Commands](Commands) / [Player Commands](Player-Commands#lang) — `!lang`
 - `server/channelserver/localized_string.go` — the resolver and its fallback order
-- `common/stringsupport/` — the CP932 conversion (`UTF8ToSJIS`, named for the older spelling) and the transliteration table
+- `common/stringsupport/` — the CP932 conversion (`UTF8ToCP932`, `CP932ToUTF8`) and the transliteration table

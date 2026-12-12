@@ -193,7 +193,7 @@ A `World` entry (`Entrance.Entries[n]`) has:
 | Type | Server type, see [World Entries](#world-entries-configuration). `MezFes` (6) worlds are hidden on `ClientMode` Z1 and below, `Return` (5) on G6 and below | 1 |
 | Season | Field kept for compatibility; the wire value may be ignored by clients, which judge activity from the reported player count | 0 |
 | Recommended | Quest availability, see [Recommended](#recommended). Only sent to G1 and later clients | 0 |
-| Name | Server name shown to players, sent as CP932 for JP clients (Big5 for TW) | |
+| Name | Server name shown to players, encoded as CP932 for every client (see [Localization](Localization#the-encoding-constraint)) | |
 | Description | Server description | |
 | AllowedClientFlags | Client platforms allowed to join, see [AllowedClientFlags](#allowedclientflags) | 0 |
 | Channels | Array of `{Port, MaxPlayers, Enabled}`: each channel server listens on `Port` and accepts `MaxPlayers` players; `Enabled` omitted means enabled | |
