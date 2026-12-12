@@ -128,7 +128,31 @@ Configured in `config.json`:
 }
 ```
 
-When enabled, every save operation writes a backup to `save-backups/<characterID>/`. Set `RawEnabled` to also dump the uncompressed save data.
+When enabled, every save operation writes a copy to `save-backups/<characterID>/`, under a **fixed file name per column**, so each write replaces the previous one. It is a debugging aid for reading what the client just sent, not a history and not something Erupe reads back. For a history you can restore, see [Savedata snapshots](#savedata-snapshots).
+
+### Savedata snapshots
+
+A second, operator-facing history, separate from the `SaveDumps` copies above.
+
+```json
+"SavedataBackups": {
+  "Enabled": true,
+  "Interval": "3h",
+  "MaxPerChar": 20,
+  "MaxAgeDays": 30
+}
+```
+
+Erupe keeps timestamped snapshots in the `savedata_snapshots` table: the compressed save and its checksum, the character columns the save writes, and the house columns. A restore therefore puts the character back whole, not just the `savedata` blob.
+
+- **When.** After a save that changed the data, and only once the newest snapshot is at least `Interval` old. The interval is **real time**, never the game-world clock: the Worldclock jumps with events and server time changes, so "30 worldclock minutes" would be a few minutes one day and several hours the next. Saves that change nothing never produce a snapshot.
+- **Retention.** Keep the newest `MaxPerChar` and drop anything older than `MaxAgeDays`. Pruning runs with each insert, no background job. **The newest snapshot is always kept**, even when it is past the age limit, so a character who has not logged in for months still has one copy to fall back on. Set a limit to `0` to disable it.
+- **Restoring.** `erupe-cli snapshots restore 42 7 --yes` (or the API). The character must be logged out: a connected client holds its own copy of the save and would overwrite the restore on its next periodic save. The state being replaced is captured as a new snapshot **first**, so a mistaken restore is undone by restoring that capture; if it cannot be captured, nothing is written.
+- **Downloading.** `erupe-cli snapshots get 42 7 -o 42-7.bin` writes the blob exactly as stored (nullcomp-compressed, in the running `ClientMode`), so it can be compared with the live row.
+
+Do not restore by writing a `.bin` into `characters.savedata` with `psql`: it must be nullcomp-compressed and its `savedata_hash` recomputed, and a mismatch makes the next login trip the corruption check. Use the API.
+
+The three fixed recovery slots in `savedata_backups` are a different mechanism: they exist so a save failing its checksum can heal itself on login, without an operator.
 
 ### Save Corruption
 

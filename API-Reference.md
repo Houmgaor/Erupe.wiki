@@ -89,6 +89,18 @@ Bearer token **and** `users.op`. Every mutation is written to the audit trail (`
 | POST | `/v2/admin/users/{id}/ban` | Optional `{"expires": "<RFC 3339>"}`, permanent otherwise |
 | DELETE | `/v2/admin/users/{id}/ban` | Unban |
 
+### Savedata snapshots
+
+`admin:users` scope, every call audited. 404 when `SavedataBackups.Enabled` is false.
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| GET | `/v2/admin/characters/{id}/snapshots` | List (id, timestamp, size, HR/GR, whether a house row was captured); no blobs |
+| GET | `/v2/admin/characters/{id}/snapshots/{snapshotID}` | The compressed save, byte for byte as stored; `X-Snapshot-Taken-At` header |
+| POST | `/v2/admin/characters/{id}/snapshots/{snapshotID}/restore` | Write it back; 409 while the character is logged in |
+
+See [Savedata snapshots](Server-Operations#savedata-snapshots) for what is captured, when, and how a restore is undone.
+
 ### Notices and distributions
 
 | Method | Path | Purpose |

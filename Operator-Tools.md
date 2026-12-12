@@ -113,6 +113,21 @@ erupe-cli lang 42 --clear   # back to the server default
 
 See [Localization](Localization#sending-mail-in-a-players-language) for why the fallback is English and what the wire allows.
 
+### Savedata snapshots
+
+```bash
+erupe-cli snapshots list 42                          # what the server kept for a character
+erupe-cli snapshots get 42 7 -o 42-7.bin             # the compressed blob, as stored
+erupe-cli snapshots restore 42 7 --yes               # put it back
+```
+
+- `restore` **refuses** without `--yes`: it overwrites a player's save. The character must be logged out (a connected client would overwrite the restore on its next save).
+- The state being replaced is captured as a new snapshot before anything is written, so undoing a restore is one more restore. The command prints the snapshot to use.
+- Restoring also brings back the house data and the character fields the save writes, not only `savedata`.
+- `list` shows the HR/GR at snapshot time and whether a house row was captured; that is how you pick the right one.
+
+See [Savedata snapshots](Server-Operations#savedata-snapshots) for the cadence and retention rules.
+
 ### Shops and event quests
 
 The two operator jobs that used to need a `psql` session now have endpoints and CLI commands.
