@@ -8,7 +8,7 @@ Most core systems are functional: quests, guilds, multiplayer, shops/gacha, mail
 
 ### Prerequisites
 
-- **PostgreSQL** (14+ recommended) — the only thing Erupe needs installed. Go 1.25+ only if you build from source.
+- **PostgreSQL** (15+; the Docker image ships 18) — the only thing Erupe needs installed. Go 1.27+ only if you build from source.
 - **Quest/scenario data** — see [Server Operations](Server-Operations#quest--scenario-files); `binsync` fetches it.
 - Players need a game client; see [Client Distribution](Client-Distribution).
 
