@@ -84,6 +84,7 @@ The schema is applied automatically on first start, the same way as a native ins
 - **[Developer Tooling](Developer-Tooling)** — `protbot` protocol client, packet capture, `replay`, `positiontap`
 
 ### Reference
+- **[Localization](Localization)** — supported languages, `!lang`, localized JSON/content, and the Shift-JIS constraint
 - **[Enumerations](Enumerations)** — distribution types, item types, course types, quest types and flags
 - **[Client Versions](Client-Versions)** — all MHF versions from Season 1.0 to Z3.1 with dates, platforms, and ClientMode IDs
 - **[Scenarios](Scenarios)** — scenario quest database with IDs and dates (Forward through end-of-service)

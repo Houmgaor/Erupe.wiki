@@ -1,4 +1,22 @@
-> **Scope note:** this is reference data for the client's `mhfsch.bin` (Hard Core / GHC schedule). Erupe does not read `mhfsch.bin`: on the server side, Hard Core and GHC variant selection lives in the quest JSON (`monster_variants`, `map_variant`). The monster IDs below match `common/mhfmon` in the Erupe repository.
+# Hard Core / GHC Schedule
+
+This page is **reference data for the game client**, not for Erupe. It records the Hard Core and GHC monster schedule extracted from `mhfsch.bin`, so that anyone building or validating a client-side Hard Core schedule has the IDs and the binary template in one place.
+
+> **What this is not:** Erupe never reads `mhfsch.bin`. On the server side, Hard Core and GHC selection is expressed per quest in the quest JSON: `monster_variants` chooses the variant, `map_variant` the area layout. If you are editing server behaviour, look there — changing this table has no effect on a running server.
+
+**Provenance.** The monster IDs match `common/mhfmon` in the Erupe repository and can be checked against it. The schedule itself, the `is_GHC_check` / `is_em_special` flags and the "End of Life bin" alignment note come from reverse-engineering the retail client and cannot be verified against Erupe.
+
+## Reading the schedule
+
+`mhfsch.bin` is a flat array of 32-byte entries in **index order**: `uint32` year, month, day and hour, then 16 bytes of padding (`FSkip(16)`). The 010 Editor template below prints one Markdown row per entry; adjust `value` to the number of entries your file actually holds.
+
+## Where the server counterpart lives
+
+| Client concept | Erupe equivalent |
+|----------------|------------------|
+| Hard Core / GHC variant choice | quest JSON `monster_variants` |
+| Area layout variation | quest JSON `map_variant` |
+| Encounter schedule | an [event quest](Database-Setup#content-files) or a normal quest entry in `event_quests` |
 
 To use the below table you will need to read the mhfsch.bin and produce the file in index order. The tables may only align using End of Life bin. 
 ```c
@@ -34,7 +52,7 @@ Printf("|%d| %d| %d| %d| %d|\n",i,year,month,day,hour);
 };
 ```
 
-# GHC
+## GHC
 Derived from is_GHC_check
 |Name                 |Monster ID |mhfsch index |
 | ------------------- | --------- | ----------- |
@@ -49,7 +67,7 @@ Derived from is_GHC_check
 |Gold Rathian         |42         |21           |
 |White Monoblos       |44         |27           |
 
-# HC Monsters
+## HC Monsters
 Derived from is_em_special
 |Name                 |Monster ID |mhfsch index |
 | ------------------- | --------- | ----------- |

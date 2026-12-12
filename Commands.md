@@ -17,7 +17,7 @@ Operators (accounts whose `users.op` flag is set) can use disabled commands. `op
 | `!psn <username>` | Link a PSN ID to your account | Enabled |
 | `!discord` | Generate a token for Discord account linking (use with `/link` in Discord) | Enabled |
 | `!course <name>` | Toggle a subscription course on/off | Enabled |
-| `!lang <en\|jp\|fr\|es\|zh>` | Show or change your language preference (persisted per account; without an argument, shows the current one) | Enabled |
+| `!lang <en\|jp\|fr\|es\|zh>` | Show or change your language preference (persisted per account; without an argument, shows the current one). See [Localization](Localization) | Enabled |
 
 ## Admin Commands
 
